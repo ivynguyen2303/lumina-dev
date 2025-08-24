@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation } from 'wouter';
 import { Header } from '@/components/header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -40,6 +41,7 @@ type UpdateRequestData = z.infer<typeof updateRequestSchema>;
 export default function MyRequests() {
   const { user } = useAuth();
   const { getClientRequests, updateRequest, deleteRequest } = useLocalStore();
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [editingRequest, setEditingRequest] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState<string | null>(null);
@@ -199,7 +201,7 @@ export default function MyRequests() {
               <FileText className="mx-auto h-16 w-16 text-muted mb-4" />
               <h3 className="text-xl font-semibold text-secondary mb-2">No Requests Yet</h3>
               <p className="text-muted mb-6">You haven't posted any inspection requests yet.</p>
-              <Button onClick={() => window.location.href = '/inspectors'} data-testid="button-find-inspectors">
+              <Button onClick={() => setLocation('/inspectors')} data-testid="button-find-inspectors">
                 Find Inspectors
               </Button>
             </CardContent>
