@@ -24,6 +24,24 @@ export function Header() {
             </div>
           </div>
           <nav className="flex items-center space-x-6">
+            {/* Public Navigation Links */}
+            <div className="hidden md:flex space-x-6">
+              <Link 
+                href="/inspectors"
+                className="text-gray-700 hover:text-primary transition-colors font-medium"
+                data-testid="link-find-inspectors-public"
+              >
+                Find Inspectors
+              </Link>
+              <Link 
+                href="/blog"
+                className="text-gray-700 hover:text-primary transition-colors font-medium"
+                data-testid="link-blog-public"
+              >
+                Blog
+              </Link>
+            </div>
+
             {!user ? (
               <div className="flex space-x-3">
                 <Link href="/login">

@@ -9,7 +9,7 @@ import { Search, MapPin, Tag, Clock, FileText } from "lucide-react";
 export default function Landing() {
   const [, setLocation] = useLocation();
   const [searchLocation, setSearchLocation] = useState("");
-  const { clearAllData } = useLocalStore();
+  const store = useLocalStore();
 
   // Only clear data on first app initialization (one-time setup)
   useEffect(() => {
@@ -31,7 +31,6 @@ export default function Landing() {
         localStorage.removeItem(key);
       });
       
-      clearAllData();
       localStorage.setItem('app_initialized', 'true');
     }
   }, []);
