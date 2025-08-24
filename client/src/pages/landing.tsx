@@ -143,6 +143,79 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      {/* Certifications Section */}
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-secondary mb-4" data-testid="text-certifications-title">
+              Our inspectors have these certifications
+            </h2>
+            <p className="text-xl text-muted max-w-3xl mx-auto" data-testid="text-certifications-subtitle">
+              Trust in professional expertise backed by industry-leading certifications
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center justify-items-center">
+            {/* InterNACHI - Highlighted */}
+            <div className="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border-2 border-blue-200 shadow-lg transform hover:scale-105 transition-transform" data-testid="certification-internachi">
+              <div className="mb-4">
+                <img 
+                  src={new URL("../../../attached_assets/image_1756078247906.png", import.meta.url).href}
+                  alt="InterNACHI Certified Professional Inspector"
+                  className="h-24 w-24 mx-auto object-contain"
+                />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">InterNACHI</h3>
+              <p className="text-sm text-gray-600">Certified Professional Inspector</p>
+              <div className="mt-2">
+                <span className="inline-block px-3 py-1 bg-blue-600 text-white text-xs font-medium rounded-full">
+                  Featured Certification
+                </span>
+              </div>
+            </div>
+
+            {/* ASHI - Highlighted */}
+            <div className="text-center p-6 bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl border-2 border-yellow-200 shadow-lg transform hover:scale-105 transition-transform" data-testid="certification-ashi">
+              <div className="mb-4">
+                <img 
+                  src={new URL("../../../attached_assets/image_1756078240640.png", import.meta.url).href}
+                  alt="ASHI American Society of Home Inspectors"
+                  className="h-24 w-24 mx-auto object-contain"
+                />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">ASHI</h3>
+              <p className="text-sm text-gray-600">American Society of Home Inspectors</p>
+              <div className="mt-2">
+                <span className="inline-block px-3 py-1 bg-yellow-600 text-white text-xs font-medium rounded-full">
+                  Featured Certification
+                </span>
+              </div>
+            </div>
+
+            {/* SPCB */}
+            <div className="text-center p-6 bg-gray-50 rounded-xl border border-gray-200 hover:shadow-md transition-shadow" data-testid="certification-spcb">
+              <div className="mb-4">
+                <img 
+                  src={new URL("../../../attached_assets/image_1756078245185.png", import.meta.url).href}
+                  alt="SPCB Structural Pest Control Board"
+                  className="h-24 w-24 mx-auto object-contain"
+                />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">SPCB</h3>
+              <p className="text-sm text-gray-600">Structural Pest Control Board</p>
+            </div>
+          </div>
+
+          <div className="mt-12 text-center">
+            <p className="text-gray-600 max-w-4xl mx-auto" data-testid="text-certifications-note">
+              All our inspectors maintain current certifications and continuing education requirements to ensure 
+              the highest standards of professional service. These certifications represent thousands of hours 
+              of training and field experience in residential property inspection.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
