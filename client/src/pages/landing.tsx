@@ -104,6 +104,42 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Key Benefits Highlight */}
+      <section className="py-12 bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-gradient-to-r from-primary to-blue-600 rounded-2xl p-8 text-center shadow-lg">
+            <div className="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-12 text-white">
+              <div className="flex items-center space-x-2" data-testid="highlight-book-fast">
+                <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Clock className="h-4 w-4" />
+                </div>
+                <span className="font-semibold text-lg">Book in 60 secs</span>
+              </div>
+              
+              <div className="hidden md:block w-px h-8 bg-white/30"></div>
+              <div className="block md:hidden w-8 h-px bg-white/30"></div>
+              
+              <div className="flex items-center space-x-2" data-testid="highlight-onsite-fast">
+                <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
+                  <MapPin className="h-4 w-4" />
+                </div>
+                <span className="font-semibold text-lg">On‑site within 48 hours</span>
+              </div>
+              
+              <div className="hidden md:block w-px h-8 bg-white/30"></div>
+              <div className="block md:hidden w-8 h-px bg-white/30"></div>
+              
+              <div className="flex items-center space-x-2" data-testid="highlight-report-fast">
+                <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
+                  <FileText className="h-4 w-4" />
+                </div>
+                <span className="font-semibold text-lg">Report same day</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Features Section */}
       <section className="py-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
