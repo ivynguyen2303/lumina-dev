@@ -62,13 +62,6 @@ export function Header() {
                   {user.role === "client" ? (
                     <>
                       <Link 
-                        href="/inspectors" 
-                        className="bg-primary hover:bg-blue-700 text-white px-3 py-2 rounded-lg font-medium transition-colors text-sm"
-                        data-testid="link-find-inspectors"
-                      >
-                        Find Inspectors
-                      </Link>
-                      <Link 
                         href="/my-requests" 
                         className="bg-primary hover:bg-blue-700 text-white px-3 py-2 rounded-lg font-medium transition-colors text-sm"
                         data-testid="link-my-requests"
