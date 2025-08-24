@@ -380,8 +380,8 @@ export function useLocalStore() {
         preferredDate: `${timeSlot.date} ${timeSlot.startTime}-${timeSlot.endTime}`
       },
       notes: clientData.notes || `Booking request for ${timeSlot.date} ${timeSlot.startTime}-${timeSlot.endTime}`,
-      interestCount: 1,
-      interestedInspectorEmails: [inspectorId]
+      interestCount: 0,
+      interestedInspectorEmails: []
     };
 
     try {

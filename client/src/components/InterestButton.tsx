@@ -33,11 +33,11 @@ export function InterestButton({ requestId }: Props) {
       disabled={disabled}
       className={`inline-flex items-center gap-2 rounded-xl px-3 py-1 border 
                   ${isInterested ? 'bg-rose-100 border-rose-300' : 'bg-white border-gray-300'}`}
-      title={disabled ? 'Sign in as an inspector to express interest' : (isInterested ? 'Remove interest' : "I'm interested")}
+      title={disabled ? 'Sign in as an inspector to express interest' : (isInterested ? 'Remove interest' : "Not interested")}
       data-testid={`interest-button-${requestId}`}
     >
       <span aria-hidden>{isInterested ? '❤️' : '🤍'}</span>
-      <span className="text-sm">{isInterested ? 'Interested' : "I'm Interested"}</span>
+      <span className="text-sm">{isInterested ? 'Interested' : "Not Interested"}</span>
       <span className="text-xs opacity-70">({count})</span>
     </button>
   );
