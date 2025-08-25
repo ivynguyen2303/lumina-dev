@@ -28,21 +28,21 @@ export default function Pricing() {
           </CardHeader>
           <CardContent>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-blue-50 p-4 rounded-lg">
+              <div className="bg-gray-50 p-4 rounded-lg">
                 <div className="text-sm text-gray-600 mb-1">Base SFR ≤ 2,000 sq ft</div>
-                <div className="text-2xl font-bold text-primary">$645</div>
+                <div className="text-2xl font-bold text-gray-900">$645</div>
               </div>
-              <div className="bg-blue-50 p-4 rounded-lg">
+              <div className="bg-gray-50 p-4 rounded-lg">
                 <div className="text-sm text-gray-600 mb-1">2,001–3,000 sq ft</div>
-                <div className="text-2xl font-bold text-primary">$695</div>
+                <div className="text-2xl font-bold text-gray-900">$695</div>
               </div>
-              <div className="bg-blue-50 p-4 rounded-lg">
+              <div className="bg-gray-50 p-4 rounded-lg">
                 <div className="text-sm text-gray-600 mb-1">3,001–4,000 sq ft</div>
-                <div className="text-2xl font-bold text-primary">$795</div>
+                <div className="text-2xl font-bold text-gray-900">$795</div>
               </div>
-              <div className="bg-blue-50 p-4 rounded-lg">
+              <div className="bg-gray-50 p-4 rounded-lg">
                 <div className="text-sm text-gray-600 mb-1">&gt;4,000 sq ft</div>
-                <div className="text-2xl font-bold text-primary">+$75 / 500 sq ft</div>
+                <div className="text-2xl font-bold text-gray-900">+$75 / 500 sq ft</div>
               </div>
             </div>
           </CardContent>
@@ -82,17 +82,17 @@ export default function Pricing() {
           </CardHeader>
           <CardContent>
             <div className="grid md:grid-cols-3 gap-4">
-              <div className="bg-purple-50 p-4 rounded-lg">
+              <div className="bg-gray-50 p-4 rounded-lg">
                 <div className="text-sm text-gray-600 mb-1">Condo – interior only</div>
-                <div className="text-2xl font-bold text-purple-700">$595</div>
+                <div className="text-2xl font-bold text-gray-900">$595</div>
               </div>
-              <div className="bg-purple-50 p-4 rounded-lg">
+              <div className="bg-gray-50 p-4 rounded-lg">
                 <div className="text-sm text-gray-600 mb-1">Condo General + WDO</div>
-                <div className="text-2xl font-bold text-purple-700">$895</div>
+                <div className="text-2xl font-bold text-gray-900">$895</div>
               </div>
-              <div className="bg-purple-50 p-4 rounded-lg">
+              <div className="bg-gray-50 p-4 rounded-lg">
                 <div className="text-sm text-gray-600 mb-1">Condo Roof & Exterior</div>
-                <div className="text-2xl font-bold text-purple-700">$1,195</div>
+                <div className="text-2xl font-bold text-gray-900">$1,195</div>
               </div>
             </div>
           </CardContent>
@@ -105,13 +105,13 @@ export default function Pricing() {
           </CardHeader>
           <CardContent>
             <div className="grid md:grid-cols-2 gap-4">
-              <div className="bg-orange-50 p-4 rounded-lg">
+              <div className="bg-gray-50 p-4 rounded-lg">
                 <div className="text-sm text-gray-600 mb-1">2–4 Units – Building + 1 unit</div>
-                <div className="text-2xl font-bold text-orange-700">$1,095</div>
+                <div className="text-2xl font-bold text-gray-900">$1,095</div>
               </div>
-              <div className="bg-orange-50 p-4 rounded-lg">
+              <div className="bg-gray-50 p-4 rounded-lg">
                 <div className="text-sm text-gray-600 mb-1">"Investor Light" (major systems)</div>
-                <div className="text-2xl font-bold text-orange-700">$695</div>
+                <div className="text-2xl font-bold text-gray-900">$695</div>
               </div>
             </div>
           </CardContent>
