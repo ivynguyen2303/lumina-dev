@@ -22,10 +22,6 @@ export default function InspectorDashboard() {
   const myInterests = getMyInterests();
   const confirmedRequests = getConfirmedRequests();
   
-  console.log('🏠 [INSPECTOR DASHBOARD] Open requests (excluding denied):', openRequests.length);
-  console.log('🏠 [INSPECTOR DASHBOARD] Client requests (excluding denied):', clientRequests.length);
-  console.log('🏠 [INSPECTOR DASHBOARD] My interests:', myInterests.length);
-  console.log('🏠 [INSPECTOR DASHBOARD] Confirmed requests:', confirmedRequests.length);
 
   return (
     <div className="min-h-screen bg-gray-50">

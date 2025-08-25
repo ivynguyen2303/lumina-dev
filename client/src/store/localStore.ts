@@ -296,11 +296,7 @@ export function useLocalStore() {
   const setInspectorResponse = (requestId: string, inspectorEmail: string, response: 'denied' | 'interested' | 'accepted' | 'clear') => {
     if (!inspectorEmail) return;
     try {
-      console.log('🔄 [INSPECTOR RESPONSE] Setting response:', { requestId, inspectorEmail, response });
       const current = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
-      const targetRequest = current.find(req => req.id === requestId);
-      console.log('🔄 [INSPECTOR RESPONSE] Target request found:', !!targetRequest);
-      console.log('🔄 [INSPECTOR RESPONSE] Current responses:', targetRequest?.inspectorResponses);
 
       const updatedRequests: Request[] = current.map(req => {
         if (req.id !== requestId) return req;
@@ -313,7 +309,6 @@ export function useLocalStore() {
           responses[inspectorEmail] = response;
         }
 
-        console.log('🔄 [INSPECTOR RESPONSE] Updated responses:', responses);
 
         // Also update interested emails for backward compatibility
         const interestedSet = new Set(req.interestedInspectorEmails);
@@ -332,9 +327,7 @@ export function useLocalStore() {
         };
       });
       localStorage.setItem(SHARED_REQUESTS_KEY, JSON.stringify(updatedRequests));
-      console.log('🔄 [INSPECTOR RESPONSE] Data saved to localStorage, updated request:', updatedRequests.find(r => r.id === requestId)?.inspectorResponses);
       setStore(prev => ({ ...prev, requests: updatedRequests }));
-      console.log('🔄 [INSPECTOR RESPONSE] Store updated, new requests count:', updatedRequests.length);
       broadcast();
     } catch (error) {
       console.error('setInspectorResponse failed:', error);
@@ -414,22 +407,11 @@ export function useLocalStore() {
       const response = req.inspectorResponses?.[email];
       const isAccepted = response === 'accepted';
 
-      console.log('🔍 [CONFIRMED REQUESTS] DETAILED CHECK:', {
-        id: req.id,
-        status: req.status,
-        inspectorEmail: email,
-        inspectorResponses: req.inspectorResponses,
-        hasResponses: !!req.inspectorResponses,
-        responseForThisInspector: response,
-        isAccepted,
-        allResponseKeys: req.inspectorResponses ? Object.keys(req.inspectorResponses) : 'no responses'
-      });
 
       // Show accepted requests regardless of status - they're confirmed!
       return isAccepted;
     });
 
-    console.log('🔍 [CONFIRMED REQUESTS] Found confirmed requests:', confirmed.length, confirmed.map(r => r.id));
     return confirmed;
   };
 
@@ -463,10 +445,12 @@ export function useLocalStore() {
   };
 
   const getRequestStatus = (requestId: string, clientEmail: string) => {
-    const request = store.requests.find(req => req.id === requestId);
+    // Get fresh data from localStorage to ensure we have the latest inspector responses
+    const freshRequests = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+    const request = freshRequests.find(req => req.id === requestId);
     if (!request) return 'unknown';
 
-    // Check if any inspector has denied this client's request
+    // Check if any inspector has denied or accepted this client's request
     const responses = request.inspectorResponses || {};
     const hasBeenDenied = Object.values(responses).includes('denied');
     const hasBeenAccepted = Object.values(responses).includes('accepted');
