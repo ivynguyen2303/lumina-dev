@@ -22,6 +22,7 @@ import Forbidden from "@/pages/Forbidden";
 import NotFound from "@/pages/not-found";
 import Blog from "@/pages/Blog";
 import BlogPost from "@/pages/BlogPost";
+import Pricing from "@/pages/Pricing";
 
 function Router() {
   return (
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/" component={Landing} />
       <Route path="/inspectors" component={Inspectors} />
       <Route path="/inspectors/:id" component={InspectorProfile} />
+      <Route path="/pricing" component={Pricing} />
       <Route path="/blog" component={Blog} />
       <Route path="/blog/:slug" component={BlogPost} />
       <Route path="/login" component={Login} />

@@ -36,6 +36,13 @@ export function Header() {
                 </Link>
               )}
               <Link 
+                href="/pricing"
+                className="text-gray-700 hover:text-primary transition-colors font-medium"
+                data-testid="link-pricing-public"
+              >
+                Pricing
+              </Link>
+              <Link 
                 href="/blog"
                 className="text-gray-700 hover:text-primary transition-colors font-medium"
                 data-testid="link-blog-public"

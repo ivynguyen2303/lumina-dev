@@ -15,7 +15,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStore } from '@/store/localStore';
 import { useAuth } from '@/auth/AuthProvider';
-import { FileText, MapPin, Calendar, Home, User, Briefcase, Shield, Key } from 'lucide-react';
+import { FileText, MapPin, Calendar, Home, User, Briefcase, Shield, Key, Calculator } from 'lucide-react';
+import { calculateInspectionPrice, formatPriceBreakdown } from '@/utils/priceCalculator';
 
 const requestSchema = z.object({
   // Client Information
@@ -89,6 +90,7 @@ export default function PostRequest() {
   const { addRequest } = useLocalStore();
   const { toast } = useToast();
   const { user } = useAuth();
+  const [liveEstimate, setLiveEstimate] = useState<number>(0);
 
   const form = useForm<RequestFormData>({
     resolver: zodResolver(requestSchema),
@@ -154,11 +156,55 @@ export default function PostRequest() {
     }
   }, [user, form]);
 
+  // Update live price estimate when form values change
+  useEffect(() => {
+    const subscription = form.watch((data) => {
+      try {
+        const estimate = calculateInspectionPrice({
+          propertyType: data.propertyType || 'single-family',
+          sqft: data.sqft,
+          yearBuilt: data.yearBuilt,
+          generalInspection: data.generalInspection || false,
+          termiteInspection: data.termiteInspection || false,
+          sewerScope: data.sewerScope || false,
+          roofInspection: data.roofInspection || false,
+          poolInspection: data.poolInspection || false,
+          moldTesting: data.moldTesting || false,
+          radonTesting: data.radonTesting || false,
+          thermalImaging: data.thermalImaging || false,
+          multiUnitCount: data.multiUnitCount
+        });
+        setLiveEstimate(estimate.total);
+      } catch (error) {
+        // Ignore errors during calculation updates
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
+
   const onSubmit = (data: RequestFormData) => {
     console.log('📝 [POST REQUEST] Form submitted');
     console.log('📝 [POST REQUEST] Form data:', data);
     
     try {
+      // Calculate estimated pricing
+      const priceEstimate = calculateInspectionPrice({
+        propertyType: data.propertyType,
+        sqft: data.sqft,
+        yearBuilt: data.yearBuilt,
+        generalInspection: data.generalInspection,
+        termiteInspection: data.termiteInspection,
+        sewerScope: data.sewerScope,
+        roofInspection: data.roofInspection,
+        poolInspection: data.poolInspection,
+        moldTesting: data.moldTesting,
+        radonTesting: data.radonTesting,
+        thermalImaging: data.thermalImaging,
+        multiUnitCount: data.multiUnitCount
+      });
+
+      const priceBreakdownText = formatPriceBreakdown(priceEstimate);
+      
       console.log('📝 [POST REQUEST] Calling addRequest with data');
       const requestId = addRequest({
         status: 'open',
@@ -171,7 +217,10 @@ export default function PostRequest() {
         property: {
           address: data.propertyAddress,
           cityZip: data.cityZip,
-          type: data.propertyType,
+          type: data.propertyType === 'single-family' ? 'House' : 
+                data.propertyType === 'townhome' ? 'Townhome' :
+                data.propertyType === 'condo' ? 'Condo' :
+                data.propertyType === 'multi-unit' ? 'House' : 'House',
           beds: data.beds,
           baths: data.baths,
           sqft: data.sqft
@@ -182,6 +231,8 @@ export default function PostRequest() {
         },
         budget: data.budget,
         notes: `${data.notes || ''}
+
+${priceBreakdownText}
 
 COMPREHENSIVE DETAILS:
 Client Role: ${data.clientRole}
@@ -216,8 +267,8 @@ Special Instructions: ${data.specialInstructions || 'None'}`
       }
 
       toast({
-        title: "Request Posted!",
-        description: "Your inspection request has been posted successfully.",
+        title: "Request Posted Successfully!",
+        description: `Your request has been posted. Estimated cost: $${priceEstimate.total}`,
       });
 
       setLocation('/thanks');
@@ -253,6 +304,24 @@ Special Instructions: ${data.specialInstructions || 'None'}`
             </CardTitle>
           </CardHeader>
           <CardContent>
+            {/* Live Price Estimate */}
+            {liveEstimate > 0 && (
+              <div className="mb-8 p-4 bg-green-50 border border-green-200 rounded-lg">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <Calculator className="h-5 w-5 text-green-600 mr-2" />
+                    <span className="text-sm font-medium text-green-800">Estimated Price</span>
+                  </div>
+                  <div className="text-2xl font-bold text-green-700">
+                    ${liveEstimate}
+                  </div>
+                </div>
+                <p className="text-xs text-green-600 mt-1">
+                  *Price updates as you select services. Final pricing may vary based on property conditions.
+                </p>
+              </div>
+            )}
+
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 {/* 1. CLIENT INFORMATION */}
