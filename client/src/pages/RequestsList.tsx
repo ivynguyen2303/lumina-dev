@@ -9,15 +9,37 @@ import { useLocalStore } from '@/store/localStore';
 import { Search, Filter, Briefcase } from 'lucide-react';
 
 export default function RequestsList() {
-  const { requests, inspectorProfile } = useLocalStore();
+  const { inspectorProfile } = useLocalStore();
   const [cityFilter, setCityFilter] = useState('');
   const [propertyTypeFilter, setPropertyTypeFilter] = useState('');
   const [earliestDateFilter, setEarliestDateFilter] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  // No mock data loading - only real requests
+  // Get fresh data from localStorage to ensure we see latest status changes
+  const freshRequests = useMemo(() => {
+    const SHARED_REQUESTS_KEY = 'SHARED_REQUESTS_V2';
+    const safeParse = (json: string | null, fallback: any) => {
+      if (!json) return fallback;
+      try { return JSON.parse(json); } catch { return fallback; }
+    };
+    const normalizeRequest = (req: any) => ({
+      ...req,
+      inspectorResponses: req.inspectorResponses || {}
+    });
+    
+    return safeParse(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+  }, [refreshKey]);
+
+  // Refresh data every few seconds to catch updates
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setRefreshKey(prev => prev + 1);
+    }, 2000);
+    return () => clearInterval(interval);
+  }, []);
 
   const filteredRequests = useMemo(() => {
-    return requests
+    return freshRequests
       .filter(req => req.status === 'open')
       .filter(req => {
         // Only show open requests - client requests are handled in the dashboard
@@ -42,7 +64,7 @@ export default function RequestsList() {
         return true;
       })
       .sort((a, b) => new Date(a.schedule.preferredDate).getTime() - new Date(b.schedule.preferredDate).getTime());
-  }, [requests, cityFilter, propertyTypeFilter, earliestDateFilter, inspectorProfile.email]);
+  }, [freshRequests, cityFilter, propertyTypeFilter, earliestDateFilter, inspectorProfile.email]);
 
   return (
     <div className="min-h-screen bg-gray-50">
