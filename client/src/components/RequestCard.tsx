@@ -330,24 +330,8 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                     </div>
                   </div>
                   
-                  {/* Inspector Contact & Details */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-blue-200">
-                    <div className="flex items-center text-xs text-gray-600">
-                      <Mail className="w-3 h-3 mr-1" />
-                      <span data-testid={`text-offer-inspector-email-${email}`}>{inspector!.email}</span>
-                    </div>
-                    {inspector!.phone && (
-                      <div className="flex items-center text-xs text-gray-600">
-                        <Phone className="w-3 h-3 mr-1" />
-                        <span data-testid={`text-offer-inspector-phone-${email}`}>{inspector!.phone}</span>
-                      </div>
-                    )}
-                    <div className="flex items-center text-xs text-gray-600">
-                      <MapPin className="w-3 h-3 mr-1" />
-                      <span data-testid={`text-offer-inspector-location-${email}`}>
-                        {inspector!.location || 'San Francisco, CA'}
-                      </span>
-                    </div>
+                  {/* Specialties & View Profile */}
+                  <div className="flex items-center justify-between pt-3 border-t border-blue-200">
                     <div className="flex items-center text-xs text-gray-600">
                       <Briefcase className="w-3 h-3 mr-1" />
                       <span data-testid={`text-offer-inspector-specialties-${email}`}>
@@ -355,10 +339,6 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                         {inspector!.specialties.length > 2 && ' +more'}
                       </span>
                     </div>
-                  </div>
-                  
-                  {/* View Full Profile Link */}
-                  <div className="mt-3 pt-3 border-t border-blue-200">
                     <Link href={`/inspectors/${encodeURIComponent(inspector!.email)}`}>
                       <Button 
                         variant="link" 
@@ -366,7 +346,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                         className="text-xs text-blue-600 hover:text-blue-700 p-0 h-auto"
                         data-testid={`link-view-profile-${email}`}
                       >
-                        View Full Profile →
+                        View Profile →
                       </Button>
                     </Link>
                   </div>
