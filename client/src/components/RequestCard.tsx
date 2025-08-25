@@ -6,7 +6,7 @@ import { InspectorActionButtons } from '@/components/InspectorActionButtons';
 import { RequestStatusBadge } from '@/components/RequestStatusBadge';
 import { Request, useLocalStore } from '@/store/localStore';
 import { useAuth } from '@/auth/AuthProvider';
-import { Calendar, Home, DollarSign, User, Edit2, Trash2, Heart } from 'lucide-react';
+import { Calendar, Home, DollarSign, User, Edit2, Trash2, Heart, CheckCircle, Mail, Phone } from 'lucide-react';
 
 interface RequestCardProps {
   request: Request;
@@ -70,6 +70,20 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
   };
 
   const pendingOffers = getPendingOffersForRequest();
+
+  // Get matched inspector for accepted requests (for client view)
+  const getMatchedInspector = () => {
+    if (!request.inspectorResponses || user?.role !== 'client') return null;
+    
+    const acceptedInspectorEmail = Object.entries(request.inspectorResponses)
+      .find(([email, response]) => response === 'accepted')?.[0];
+    
+    if (!acceptedInspectorEmail) return null;
+    
+    return allInspectors.find(inspector => inspector.email === acceptedInspectorEmail);
+  };
+
+  const matchedInspector = getMatchedInspector();
 
   const handleAcceptOffer = (inspectorEmail: string) => {
     acceptInspectorOffer(request.id, inspectorEmail);
@@ -209,8 +223,50 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
           </div>
         </div>
 
+        {/* Show matched inspector information for accepted requests */}
+        {user?.role === 'client' && matchedInspector && (
+          <div className="mt-4 pt-4 border-t border-gray-100">
+            <div className="flex items-center mb-3">
+              <CheckCircle className="w-4 h-4 mr-2 text-green-500" />
+              <span className="text-sm font-medium text-green-600">Confirmed Inspector</span>
+            </div>
+            <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+              <div className="flex items-center space-x-3">
+                <img 
+                  src={matchedInspector.image || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&crop=face'} 
+                  alt={matchedInspector.displayName} 
+                  className="w-10 h-10 rounded-full object-cover"
+                />
+                <div>
+                  <p className="text-sm font-medium text-gray-900" data-testid={`text-matched-inspector-name-${request.id}`}>
+                    {matchedInspector.displayName}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {matchedInspector.yearsExperience || 1} years experience • Licensed & Insured
+                  </p>
+                  <div className="flex items-center mt-1">
+                    <Mail className="w-3 h-3 mr-1 text-gray-400" />
+                    <span className="text-xs text-gray-500" data-testid={`text-matched-inspector-email-${request.id}`}>
+                      {matchedInspector.email}
+                    </span>
+                    {matchedInspector.phone && (
+                      <>
+                        <span className="mx-2 text-gray-300">•</span>
+                        <Phone className="w-3 h-3 mr-1 text-gray-400" />
+                        <span className="text-xs text-gray-500" data-testid={`text-matched-inspector-phone-${request.id}`}>
+                          {matchedInspector.phone}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Show pending offers for clients */}
-        {user?.role === 'client' && pendingOffers.length > 0 && (
+        {user?.role === 'client' && pendingOffers.length > 0 && !matchedInspector && (
           <div className="mt-4 pt-4 border-t border-gray-100">
             <div className="flex items-center mb-3">
               <User className="w-4 h-4 mr-2 text-blue-500" />
