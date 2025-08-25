@@ -28,8 +28,14 @@ export function InspectorActionButtons({ requestId }: Props) {
   const handleResponse = (response: 'denied' | 'interested' | 'pending_offer' | 'accepted') => {
     if (disabled) return;
     
-    // Don't allow changes to accepted requests
-    if (currentResponse === 'accepted') {
+    // Allow decline/deny even for accepted requests (so inspectors can cancel confirmed requests)
+    if (response === 'denied') {
+      setInspectorResponse(requestId, inspectorProfile.email, 'denied');
+      return;
+    }
+    
+    // Don't allow other changes to accepted requests (but still allow decline)
+    if (currentResponse === 'accepted' && response !== 'denied') {
       return;
     }
     
