@@ -228,9 +228,15 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
           <div className="mt-4 pt-4 border-t border-gray-100">
             <div className="flex items-center mb-3">
               <CheckCircle className="w-4 h-4 mr-2 text-green-500" />
-              <span className="text-sm font-medium text-green-600">Confirmed Inspector</span>
+              <span className="text-sm font-medium text-green-600">
+                {request.status === 'completed' ? 'Inspection Completed' : 'Confirmed Inspector'}
+              </span>
             </div>
-            <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+            <div className={`flex items-center justify-between p-3 rounded-lg border ${
+              request.status === 'completed' 
+                ? 'bg-blue-50 border-blue-200' 
+                : 'bg-green-50 border-green-200'
+            }`}>
               <div className="flex items-center space-x-3">
                 <img 
                   src={matchedInspector.image || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&crop=face'} 
