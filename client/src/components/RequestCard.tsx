@@ -6,7 +6,7 @@ import { InspectorActionButtons } from '@/components/InspectorActionButtons';
 import { RequestStatusBadge } from '@/components/RequestStatusBadge';
 import { Request, useLocalStore } from '@/store/localStore';
 import { useAuth } from '@/auth/AuthProvider';
-import { Calendar, Home, DollarSign, User, Edit2, Trash2 } from 'lucide-react';
+import { Calendar, Home, DollarSign, User, Edit2, Trash2, Heart } from 'lucide-react';
 
 interface RequestCardProps {
   request: Request;
@@ -141,6 +141,17 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </>
+            )}
+            
+            {/* Inspector Interest Count for Clients */}
+            {showControls && user?.role === 'client' && (
+              <div className="text-right">
+                <div className="flex items-center text-sm text-red-500 font-medium">
+                  <Heart className="w-4 h-4 mr-1 fill-current" />
+                  <span data-testid={`text-request-interest-${request.id}`}>{request.interestCount || 0}</span>
+                </div>
+                <p className="text-xs text-muted mt-1">Inspector{(request.interestCount || 0) !== 1 ? 's' : ''} interested</p>
+              </div>
             )}
             
             {request.budget && (
