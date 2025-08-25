@@ -170,7 +170,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
           )}
         </div>
 
-        <div className="flex justify-between items-center pt-3 border-t border-gray-100">
+        <div className="flex justify-between items-center pt-3">
           <div className="flex space-x-2">
             {/* View Details button only for inspectors */}
             {user?.role === 'inspector' && (
