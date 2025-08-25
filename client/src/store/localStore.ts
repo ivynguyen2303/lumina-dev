@@ -589,8 +589,12 @@ export function useLocalStore() {
     return newRequest.id;
   };
 
-  const getClientRequests = (clientEmail: string) =>
-    store.requests.filter(req => req.client.email === clientEmail && (req.type === 'open_request' || req.type === 'client_request'));
+  const getClientRequests = (clientEmail: string) => {
+    // Get fresh data from localStorage to ensure we have the latest inspector responses
+    const freshRequests = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+    
+    return freshRequests.filter(req => req.client.email === clientEmail && (req.type === 'open_request' || req.type === 'client_request'));
+  };
 
   const updateRequest = (
     requestId: string,

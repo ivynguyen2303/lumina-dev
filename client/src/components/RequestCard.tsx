@@ -33,19 +33,32 @@ export function RequestCard({ request }: RequestCardProps) {
   const { user } = useAuth();
   const allInspectors = getAllInspectorProfiles();
 
-  // Get pending offers for this request (for client view)
+  // Get pending offers for this request (for client view)  
   const getPendingOffersForRequest = () => {
     if (!request.inspectorResponses) return [];
-    return Object.entries(request.inspectorResponses)
+    
+    const offers = Object.entries(request.inspectorResponses)
       .filter(([email, response]) => response === 'pending_offer')
       .map(([email]) => {
         const inspector = allInspectors.find(i => i.email === email);
         return { email, inspector };
       })
       .filter(offer => offer.inspector);
+      
+    // Debug log only when offers exist
+    if (offers.length > 0) {
+      console.log('🟠 PENDING OFFERS FOUND for request', request.id, ':', offers.map(o => o.inspector?.displayName));
+    }
+    
+    return offers;
   };
 
   const pendingOffers = getPendingOffersForRequest();
+  
+  // Debug log client vs inspector view
+  if (user?.role === 'client' && pendingOffers.length > 0) {
+    console.log('👤 CLIENT should see offers for request', request.id);
+  }
 
   return (
     <Card className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow" data-testid={`card-request-${request.id}`}>
