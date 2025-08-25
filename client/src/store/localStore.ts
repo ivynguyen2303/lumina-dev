@@ -127,7 +127,8 @@ function normalizeRequest(raw: any): Request {
     budget: raw?.budget != null ? Number(raw.budget) : undefined,
     notes: String(raw?.notes ?? ''),
     interestCount: Number.isFinite(raw?.interestCount) ? Number(raw.interestCount) : emails.length,
-    interestedInspectorEmails: emails
+    interestedInspectorEmails: emails,
+    inspectorResponses: raw?.inspectorResponses || {}
   };
 }
 
