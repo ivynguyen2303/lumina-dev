@@ -441,12 +441,29 @@ export function useLocalStore() {
       const response = req.inspectorResponses?.[email];
       const isAccepted = response === 'accepted';
 
-
-      // Show accepted requests regardless of status - they're confirmed!
-      return isAccepted;
+      // Only show active confirmed requests (not completed ones)
+      return isAccepted && req.status !== 'closed';
     });
 
     return confirmed;
+  };
+
+  const getCompletedRequests = () => {
+    const email = store.inspectorProfile?.email;
+    if (!email) return [];
+
+    // Get fresh data from localStorage to ensure we have the latest
+    const freshRequests = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+
+    const completed = freshRequests.filter(req => {
+      const response = req.inspectorResponses?.[email];
+      const isAccepted = response === 'accepted';
+
+      // Show completed confirmed requests
+      return isAccepted && req.status === 'closed';
+    });
+
+    return completed;
   };
 
   const getPendingOffers = () => {
@@ -501,6 +518,9 @@ export function useLocalStore() {
     const request = freshRequests.find(req => req.id === requestId);
     if (!request) return 'unknown';
 
+    // Check if request is completed
+    if (request.status === 'closed') return 'completed';
+
     // Check if any inspector has denied or accepted this client's request
     const responses = request.inspectorResponses || {};
     const hasBeenDenied = Object.values(responses).includes('denied');
@@ -509,6 +529,25 @@ export function useLocalStore() {
     if (hasBeenAccepted) return 'accepted';
     if (hasBeenDenied) return 'closed';
     return 'open';
+  };
+
+  const markRequestCompleted = (requestId: string) => {
+    try {
+      const existing = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+      const updatedRequests = existing.map(req => 
+        req.id === requestId 
+          ? { ...req, status: 'closed' as const }
+          : req
+      );
+      
+      localStorage.setItem(SHARED_REQUESTS_KEY, JSON.stringify(updatedRequests));
+      setStore(prev => ({ ...prev, requests: updatedRequests }));
+      broadcast();
+      return true;
+    } catch (error) {
+      console.error('Error marking request as completed:', error);
+      return false;
+    }
   };
 
   const createBookingFromTimeSlot = (
@@ -627,7 +666,22 @@ export function useLocalStore() {
     // Get fresh data from localStorage to ensure we have the latest inspector responses
     const freshRequests = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
     
-    return freshRequests.filter(req => req.client.email === clientEmail && (req.type === 'open_request' || req.type === 'client_request'));
+    return freshRequests.filter(req => 
+      req.client.email === clientEmail && 
+      (req.type === 'open_request' || req.type === 'client_request') &&
+      req.status !== 'closed'
+    );
+  };
+
+  const getCompletedClientRequests = (clientEmail: string) => {
+    // Get fresh data from localStorage to ensure we have the latest inspector responses
+    const freshRequests = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+    
+    return freshRequests.filter(req => 
+      req.client.email === clientEmail && 
+      (req.type === 'open_request' || req.type === 'client_request') &&
+      req.status === 'closed'
+    );
   };
 
   const updateRequest = (
@@ -697,14 +751,17 @@ export function useLocalStore() {
     getRequestById,
     getMyInterests,
     getConfirmedRequests,
+    getCompletedRequests,
     getPendingOffers,
     getOpenRequestsForInspector,
     getClientRequestsForInspector,
     getRequestStatus,
+    getClientRequests,
+    getCompletedClientRequests,
     debugLocalStorage,
     createBookingFromTimeSlot,
+    markRequestCompleted,
     createOpenRequest,
-    getClientRequests,
     updateRequest,
     deleteRequest
   };
