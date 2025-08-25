@@ -308,7 +308,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                         </p>
                       </div>
                     </div>
-                    <div className="flex space-x-2">
+                    <div className="flex items-center space-x-2">
                       <Button 
                         size="sm" 
                         variant="outline" 
@@ -327,28 +327,17 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                       >
                         Decline
                       </Button>
+                      <Link href={`/inspectors/${encodeURIComponent(inspector!.email)}`}>
+                        <Button 
+                          variant="link" 
+                          size="sm" 
+                          className="text-xs text-blue-600 hover:text-blue-700 p-0 h-auto"
+                          data-testid={`link-view-profile-${email}`}
+                        >
+                          View Profile →
+                        </Button>
+                      </Link>
                     </div>
-                  </div>
-                  
-                  {/* Specialties & View Profile */}
-                  <div className="flex items-center justify-between pt-3 border-t border-blue-200">
-                    <div className="flex items-center text-xs text-gray-600">
-                      <Briefcase className="w-3 h-3 mr-1" />
-                      <span data-testid={`text-offer-inspector-specialties-${email}`}>
-                        {inspector!.specialties.slice(0, 2).join(', ')}
-                        {inspector!.specialties.length > 2 && ' +more'}
-                      </span>
-                    </div>
-                    <Link href={`/inspectors/${encodeURIComponent(inspector!.email)}`}>
-                      <Button 
-                        variant="link" 
-                        size="sm" 
-                        className="text-xs text-blue-600 hover:text-blue-700 p-0 h-auto"
-                        data-testid={`link-view-profile-${email}`}
-                      >
-                        View Profile →
-                      </Button>
-                    </Link>
                   </div>
                 </div>
               ))}
