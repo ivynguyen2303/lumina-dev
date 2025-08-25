@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { RequestStatusBadge } from '@/components/RequestStatusBadge';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStore } from '@/store/localStore';
 import { useAuth } from '@/auth/AuthProvider';
@@ -233,6 +234,7 @@ export default function MyRequests() {
                         >
                           {request.status}
                         </Badge>
+                        <RequestStatusBadge requestId={request.id} />
                       </div>
                       <p className="text-sm text-muted">
                         Created {new Date(request.createdAt).toLocaleDateString('en-US', { 
