@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { InspectorActionButtons } from '@/components/InspectorActionButtons';
 import { RequestStatusBadge } from '@/components/RequestStatusBadge';
-import { Request } from '@/store/localStore';
-import { Calendar, Home, DollarSign } from 'lucide-react';
+import { Request, useLocalStore } from '@/store/localStore';
+import { useAuth } from '@/auth/AuthProvider';
+import { Calendar, Home, DollarSign, User } from 'lucide-react';
 
 interface RequestCardProps {
   request: Request;
@@ -27,6 +28,24 @@ function isNew(createdAt: string): boolean {
 export function RequestCard({ request }: RequestCardProps) {
   const truncateNotes = (notes: string, maxLength: number = 100) =>
     notes.length > maxLength ? `${notes.substring(0, maxLength)}...` : notes;
+
+  const { getAllInspectorProfiles } = useLocalStore();
+  const { user } = useAuth();
+  const allInspectors = getAllInspectorProfiles();
+
+  // Get pending offers for this request (for client view)
+  const getPendingOffersForRequest = () => {
+    if (!request.inspectorResponses) return [];
+    return Object.entries(request.inspectorResponses)
+      .filter(([email, response]) => response === 'pending_offer')
+      .map(([email]) => {
+        const inspector = allInspectors.find(i => i.email === email);
+        return { email, inspector };
+      })
+      .filter(offer => offer.inspector);
+  };
+
+  const pendingOffers = getPendingOffersForRequest();
 
   return (
     <Card className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow" data-testid={`card-request-${request.id}`}>
@@ -107,8 +126,43 @@ export function RequestCard({ request }: RequestCardProps) {
           </div>
 
           {/* Inspector action buttons */}
-          <InspectorActionButtons requestId={request.id} />
+          {user?.role === 'inspector' && <InspectorActionButtons requestId={request.id} />}
         </div>
+
+        {/* Show pending offers for clients */}
+        {user?.role === 'client' && pendingOffers.length > 0 && (
+          <div className="mt-4 pt-4 border-t border-gray-100">
+            <div className="flex items-center mb-3">
+              <User className="w-4 h-4 mr-2 text-blue-500" />
+              <span className="text-sm font-medium text-blue-600">Offers From Inspectors</span>
+            </div>
+            <div className="space-y-2">
+              {pendingOffers.map(({ email, inspector }) => (
+                <div key={email} className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <img 
+                      src={inspector!.image || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&crop=face'} 
+                      alt={inspector!.displayName} 
+                      className="w-8 h-8 rounded-full object-cover"
+                    />
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{inspector!.displayName}</p>
+                      <p className="text-xs text-gray-500">Starting at ${inspector!.basePrice}</p>
+                    </div>
+                  </div>
+                  <div className="flex space-x-2">
+                    <Button size="sm" variant="outline" className="text-xs">
+                      Accept
+                    </Button>
+                    <Button size="sm" variant="outline" className="text-xs text-red-600 hover:text-red-700">
+                      Decline
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

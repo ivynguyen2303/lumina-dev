@@ -23,7 +23,7 @@ export function InspectorActionButtons({ requestId }: Props) {
     };
   }, [inspectorProfile?.email, requestId, requests]);
 
-  const handleResponse = (response: 'denied' | 'interested' | 'accepted') => {
+  const handleResponse = (response: 'denied' | 'interested' | 'pending_offer') => {
     if (disabled) return;
     
     // If clicking the same button that's already active, clear it (toggle off)
@@ -70,16 +70,16 @@ export function InspectorActionButtons({ requestId }: Props) {
       </Button>
       
       <Button
-        variant={currentResponse === 'accepted' ? 'default' : 'outline'}
+        variant={currentResponse === 'pending_offer' ? 'default' : 'outline'}
         size="sm"
-        onClick={() => handleResponse('accepted')}
+        onClick={() => handleResponse('pending_offer')}
         className={`p-2 ${
-          currentResponse === 'accepted' 
+          currentResponse === 'pending_offer' 
             ? 'bg-green-500 hover:bg-green-600 text-white' 
             : 'border-green-300 text-green-600 hover:bg-green-50'
         }`}
-        title="Accept Request"
-        data-testid={`button-accept-${requestId}`}
+        title="Make Offer"
+        data-testid={`button-offer-${requestId}`}
       >
         <Check className="h-4 w-4" />
       </Button>

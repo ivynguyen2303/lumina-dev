@@ -22,7 +22,7 @@ export interface Request {
   interestCount: number;
   interestedInspectorEmails: string[];
   // New field to track individual inspector responses
-  inspectorResponses?: Record<string, 'denied' | 'interested' | 'accepted'>;
+  inspectorResponses?: Record<string, 'denied' | 'interested' | 'pending_offer' | 'accepted'>;
 }
 
 export interface InspectorProfile {
@@ -293,7 +293,7 @@ export function useLocalStore() {
     }
   };
 
-  const setInspectorResponse = (requestId: string, inspectorEmail: string, response: 'denied' | 'interested' | 'accepted' | 'clear') => {
+  const setInspectorResponse = (requestId: string, inspectorEmail: string, response: 'denied' | 'interested' | 'pending_offer' | 'accepted' | 'clear') => {
     if (!inspectorEmail) return;
     try {
       const current = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
@@ -415,6 +415,22 @@ export function useLocalStore() {
     return confirmed;
   };
 
+  const getPendingOffers = () => {
+    const email = store.inspectorProfile?.email;
+    if (!email) return [];
+    
+    // Get fresh data from localStorage to ensure we have the latest inspector responses
+    const freshRequests = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+    
+    const pendingOffers = freshRequests.filter(req => {
+      if (req.status !== 'open') return false;
+      const response = req.inspectorResponses?.[email];
+      return response === 'pending_offer';
+    });
+    
+    return pendingOffers;
+  };
+
   const getOpenRequestsForInspector = () => {
     const email = store.inspectorProfile?.email;
     if (!email) return [];
@@ -422,8 +438,8 @@ export function useLocalStore() {
       if (req.status !== 'open') return false;
       if (req.type === 'open_request') {
         const response = req.inspectorResponses?.[email];
-        // Hide denied AND accepted requests from this tab
-        return response !== 'denied' && response !== 'accepted';
+        // Hide denied, accepted, AND pending offers from this tab
+        return response !== 'denied' && response !== 'accepted' && response !== 'pending_offer';
       }
       return false;
     });
@@ -436,9 +452,10 @@ export function useLocalStore() {
       if (req.status !== 'open') return false;
       if (req.type === 'client_request' && req.targetInspectorEmail === email) {
         const response = req.inspectorResponses?.[email];
-        // Hide denied, accepted, AND interested requests from this tab
+        // Hide denied, accepted, interested, AND pending offers from this tab
         // Interested requests show in "My Interests" instead
-        return response !== 'denied' && response !== 'accepted' && response !== 'interested';
+        // Pending offers show in "Offers Pending" instead
+        return response !== 'denied' && response !== 'accepted' && response !== 'interested' && response !== 'pending_offer';
       }
       return false;
     });
@@ -641,6 +658,7 @@ export function useLocalStore() {
     getRequestById,
     getMyInterests,
     getConfirmedRequests,
+    getPendingOffers,
     getOpenRequestsForInspector,
     getClientRequestsForInspector,
     getRequestStatus,
