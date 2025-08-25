@@ -85,7 +85,7 @@ export default function Inspectors() {
               <Link href="/post">
                 <Button className="bg-accent hover:bg-green-600 text-white whitespace-nowrap" data-testid="button-post-request">
                   <FileText className="mr-2 h-4 w-4" />
-                  Open Request
+                  Post Open Request
                 </Button>
               </Link>
             )}
