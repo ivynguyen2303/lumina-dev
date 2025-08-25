@@ -28,7 +28,6 @@ import {
   Calendar
 } from "lucide-react";
 import { useLocalStore, type InspectorProfile } from "@/store/localStore";
-import defaultInspectorImage from '@assets/istockphoto-1406683752-612x612_1756157201337.jpg';
 
 
 const bookingSchema = z.object({
@@ -208,7 +207,7 @@ export default function InspectorProfile() {
               <CardContent className="p-8">
                 <div className="flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-6">
                   <img 
-                    src={inspector.image || defaultInspectorImage } 
+                    src={inspector.image || "/attached_assets/istockphoto-1406683752-612x612_1756157201337.jpg"} 
                     alt={`${inspector.displayName} Profile Photo`} 
                     className="w-24 h-24 rounded-full object-cover"
                     data-testid="img-inspector-profile"

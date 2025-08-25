@@ -7,7 +7,6 @@ import { Badge } from "@/components/ui/badge";
 import { Star, Briefcase, MapPin, DollarSign, Calendar, FileText } from "lucide-react";
 import { useLocalStore, type InspectorProfile } from "@/store/localStore";
 import { useAuth } from "@/auth/AuthProvider";
-import defaultInspectorImage from '@assets/istockphoto-1406683752-612x612_1756157201337.jpg';
 
 
 export default function Inspectors() {
@@ -113,7 +112,7 @@ export default function Inspectors() {
               <CardContent className="p-6">
                 <div className="flex items-start space-x-4 mb-4">
                   <img 
-                    src={inspector.image || defaultInspectorImage} 
+                    src={inspector.image || "/attached_assets/istockphoto-1406683752-612x612_1756157201337.jpg"} 
                     alt={`${inspector.displayName} Profile Photo`} 
                     className="w-16 h-16 rounded-full object-cover"
                     data-testid={`img-inspector-${inspector.email}`}
