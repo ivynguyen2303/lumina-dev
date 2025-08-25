@@ -6,10 +6,13 @@ import { InspectorActionButtons } from '@/components/InspectorActionButtons';
 import { RequestStatusBadge } from '@/components/RequestStatusBadge';
 import { Request, useLocalStore } from '@/store/localStore';
 import { useAuth } from '@/auth/AuthProvider';
-import { Calendar, Home, DollarSign, User } from 'lucide-react';
+import { Calendar, Home, DollarSign, User, Edit2, Trash2 } from 'lucide-react';
 
 interface RequestCardProps {
   request: Request;
+  showControls?: boolean;
+  onEdit?: (requestId: string) => void;
+  onDelete?: (requestId: string) => void;
 }
 
 function obfuscateEmail(email: string): string {
@@ -25,7 +28,7 @@ function isNew(createdAt: string): boolean {
   return hoursDiff <= 48;
 }
 
-export function RequestCard({ request }: RequestCardProps) {
+export function RequestCard({ request, showControls = false, onEdit, onDelete }: RequestCardProps) {
   const truncateNotes = (notes: string, maxLength: number = 100) =>
     notes.length > maxLength ? `${notes.substring(0, maxLength)}...` : notes;
 
@@ -84,15 +87,50 @@ export function RequestCard({ request }: RequestCardProps) {
             <p className="text-sm text-muted mb-1" data-testid={`text-request-client-${request.id}`}>
               {request.client.name} • {obfuscateEmail(request.client.email)}
             </p>
+            {showControls && (
+              <p className="text-xs text-muted">
+                Created {new Date(request.createdAt).toLocaleDateString('en-US', { 
+                  year: 'numeric', 
+                  month: 'short', 
+                  day: 'numeric' 
+                })}
+              </p>
+            )}
           </div>
-          {request.budget && (
-            <div className="text-right">
-              <div className="flex items-center text-sm text-accent font-medium">
-                <DollarSign className="w-4 h-4 mr-1" />
-                <span data-testid={`text-request-budget-${request.id}`}>${request.budget}</span>
+          
+          {/* Edit and Delete Controls or Budget */}
+          <div className="flex items-center space-x-2">
+            {showControls && user?.role === 'client' && (
+              <>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => onEdit?.(request.id)}
+                  data-testid={`button-edit-${request.id}`}
+                >
+                  <Edit2 className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => onDelete?.(request.id)}
+                  data-testid={`button-delete-${request.id}`}
+                  className="text-red-600 hover:text-red-700 border-red-200 hover:border-red-300"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </>
+            )}
+            
+            {request.budget && (
+              <div className="text-right">
+                <div className="flex items-center text-sm text-accent font-medium">
+                  <DollarSign className="w-4 h-4 mr-1" />
+                  <span data-testid={`text-request-budget-${request.id}`}>${request.budget}</span>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         <div className="space-y-3 mb-4">
