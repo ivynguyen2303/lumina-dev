@@ -1,8 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useLocalStore } from '@/store/localStore';
-import { X, Heart, Check } from 'lucide-react';
+import { X, Heart, Check, MessageCircle } from 'lucide-react';
+import ChatDialog from './ChatDialog';
 
 interface Props {
   requestId: string;
@@ -10,6 +11,7 @@ interface Props {
 
 export function InspectorActionButtons({ requestId }: Props) {
   const { inspectorProfile, requests, setInspectorResponse } = useLocalStore();
+  const [chatOpen, setChatOpen] = useState(false);
 
   const { currentResponse, disabled, request } = useMemo(() => {
     const request = requests.find(x => x.id === requestId);
@@ -55,7 +57,19 @@ export function InspectorActionButtons({ requestId }: Props) {
   if (disabled) return null;
 
   return (
-    <div className="flex space-x-2" data-testid={`inspector-actions-${requestId}`}>
+    <>
+      <div className="flex space-x-2" data-testid={`inspector-actions-${requestId}`}>
+        {/* Chat Button */}
+        <Button
+          variant="outline"
+          size="sm"
+          className="p-2 border-blue-300 text-blue-600 hover:bg-blue-50"
+          onClick={() => setChatOpen(true)}
+          title="Chat with Client"
+          data-testid={`button-chat-client-${requestId}`}
+        >
+          <MessageCircle className="h-4 w-4" />
+        </Button>
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button
@@ -128,6 +142,19 @@ export function InspectorActionButtons({ requestId }: Props) {
       >
         <Check className="h-4 w-4" />
       </Button>
-    </div>
+      </div>
+      
+      {/* Chat Dialog */}
+      {chatOpen && request && (
+        <ChatDialog
+          request={request}
+          recipientEmail={request.client.email}
+          recipientName={request.client.name}
+          recipientRole="client"
+          isOpen={chatOpen}
+          onClose={() => setChatOpen(false)}
+        />
+      )}
+    </>
   );
 }

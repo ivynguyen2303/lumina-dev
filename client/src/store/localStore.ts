@@ -1,6 +1,16 @@
 import { useState, useEffect } from 'react';
 import { getSession, findUserById } from '@/auth/storage';
 
+export interface ChatMessage {
+  id: string;
+  requestId: string;
+  senderEmail: string;
+  senderName: string;
+  senderRole: 'client' | 'inspector';
+  message: string;
+  timestamp: string;
+}
+
 export interface Request {
   id: string;
   createdAt: string;
@@ -60,6 +70,7 @@ interface LocalStore {
   requests: Request[];
   inspectorProfile: InspectorProfile;
   allInspectorProfiles: InspectorProfile[];
+  messages: ChatMessage[];
 }
 
 const DEFAULT_INSPECTOR_PROFILE: InspectorProfile = {
@@ -73,6 +84,7 @@ const DEFAULT_INSPECTOR_PROFILE: InspectorProfile = {
 const STORAGE_KEY = 'inspect_now_store';
 const SHARED_REQUESTS_KEY = 'inspect_now_shared_requests';
 const SHARED_PROFILES_KEY = 'inspect_now_shared_profiles';
+const SHARED_MESSAGES_KEY = 'inspect_now_shared_messages';
 
 function getUserStorageKey(userEmail?: string): string {
   if (!userEmail) return STORAGE_KEY;
@@ -186,10 +198,22 @@ export function useLocalStore() {
       console.error('Error loading user data:', error);
     }
 
+    let sharedMessages: ChatMessage[] = [];
+    try {
+      const savedMessages = localStorage.getItem(SHARED_MESSAGES_KEY);
+      if (savedMessages) {
+        const parsed = safeParse<ChatMessage[]>(savedMessages, []);
+        sharedMessages = Array.isArray(parsed) ? parsed : [];
+      }
+    } catch (error) {
+      console.error('Error loading shared messages:', error);
+    }
+
     return {
       requests: sharedRequests,
       inspectorProfile: userInspectorProfile,
-      allInspectorProfiles: sharedProfiles
+      allInspectorProfiles: sharedProfiles,
+      messages: sharedMessages
     };
   });
 
@@ -205,17 +229,24 @@ export function useLocalStore() {
           localStorage.getItem(SHARED_PROFILES_KEY),
           []
         );
+        const sharedMessages = safeParse<ChatMessage[]>(
+          localStorage.getItem(SHARED_MESSAGES_KEY),
+          []
+        );
 
         const nextReqJson = JSON.stringify(sharedRequests);
         const curReqJson = JSON.stringify(store.requests);
         const nextProfJson = JSON.stringify(sharedProfiles);
         const curProfJson = JSON.stringify(store.allInspectorProfiles);
+        const nextMessagesJson = JSON.stringify(sharedMessages);
+        const curMessagesJson = JSON.stringify(store.messages);
 
-        if (nextReqJson !== curReqJson || nextProfJson !== curProfJson) {
+        if (nextReqJson !== curReqJson || nextProfJson !== curProfJson || nextMessagesJson !== curMessagesJson) {
           setStore(prev => ({
             ...prev,
             requests: nextReqJson !== curReqJson ? sharedRequests : prev.requests,
-            allInspectorProfiles: nextProfJson !== curProfJson ? sharedProfiles : prev.allInspectorProfiles
+            allInspectorProfiles: nextProfJson !== curProfJson ? sharedProfiles : prev.allInspectorProfiles,
+            messages: nextMessagesJson !== curMessagesJson ? sharedMessages : prev.messages
           }));
         }
       } catch (e) {
@@ -226,7 +257,7 @@ export function useLocalStore() {
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store.requests, store.allInspectorProfiles]);
+  }, [store.requests, store.allInspectorProfiles, store.messages]);
 
   /**
    * Persist ONLY the per-user blob in the generic effect.
@@ -703,13 +734,69 @@ export function useLocalStore() {
     console.log('🔍 [DEBUG STORAGE] Keys:', Object.keys(localStorage));
     console.log('🔍 Requests:', localStorage.getItem(SHARED_REQUESTS_KEY));
     console.log('🔍 Profiles:', localStorage.getItem(SHARED_PROFILES_KEY));
+    console.log('🔍 Messages:', localStorage.getItem(SHARED_MESSAGES_KEY));
     console.log('🔍 Store state:', store);
+  };
+
+  const addMessage = (requestId: string, message: string, recipientEmail: string) => {
+    const currentUserEmail = getCurrentUserEmail();
+    const currentUserProfile = store.allInspectorProfiles.find(p => p.email === currentUserEmail);
+    const request = store.requests.find(r => r.id === requestId);
+    
+    if (!currentUserEmail || !request) return;
+    
+    // Determine sender role
+    const senderRole: 'client' | 'inspector' = 
+      currentUserEmail === request.client.email ? 'client' : 'inspector';
+    
+    const senderName = senderRole === 'client' 
+      ? request.client.name 
+      : currentUserProfile?.displayName || 'Inspector';
+
+    const newMessage: ChatMessage = {
+      id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      requestId,
+      senderEmail: currentUserEmail,
+      senderName,
+      senderRole,
+      message,
+      timestamp: new Date().toISOString()
+    };
+
+    const updatedMessages = [...store.messages, newMessage];
+    
+    try {
+      localStorage.setItem(SHARED_MESSAGES_KEY, JSON.stringify(updatedMessages));
+      setStore(prev => ({ ...prev, messages: updatedMessages }));
+      broadcast();
+    } catch (error) {
+      console.error('Error saving message to localStorage:', error);
+    }
+  };
+
+  const getMessagesForRequest = (requestId: string, userEmail?: string) => {
+    return store.messages.filter(msg => {
+      if (msg.requestId !== requestId) return false;
+      
+      // If no userEmail provided, return all messages for the request
+      if (!userEmail) return true;
+      
+      // Otherwise, return messages where the user is either sender or recipient
+      const request = store.requests.find(r => r.id === requestId);
+      if (!request) return false;
+      
+      // User can see messages if they are the client or if they are an interested inspector
+      return userEmail === request.client.email || 
+             request.interestedInspectorEmails.includes(userEmail) ||
+             msg.senderEmail === userEmail;
+    }).sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
   };
 
   return {
     requests: store.requests,
     inspectorProfile: store.inspectorProfile,
     allInspectorProfiles: store.allInspectorProfiles,
+    messages: store.messages,
     addRequest,
     toggleInterest,
     setInspectorResponse,
@@ -732,6 +819,8 @@ export function useLocalStore() {
     createOpenRequest,
     getClientRequests,
     updateRequest,
-    deleteRequest
+    deleteRequest,
+    addMessage,
+    getMessagesForRequest
   };
 }

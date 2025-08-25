@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'wouter';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -6,7 +7,8 @@ import { InspectorActionButtons } from '@/components/InspectorActionButtons';
 import { RequestStatusBadge } from '@/components/RequestStatusBadge';
 import { Request, useLocalStore } from '@/store/localStore';
 import { useAuth } from '@/auth/AuthProvider';
-import { Calendar, Home, DollarSign, User, Edit2, Trash2, Heart, CheckCircle, Mail, Phone, Star, MapPin, Briefcase } from 'lucide-react';
+import { Calendar, Home, DollarSign, User, Edit2, Trash2, Heart, CheckCircle, Mail, Phone, Star, MapPin, Briefcase, MessageCircle } from 'lucide-react';
+import ChatDialog from './ChatDialog';
 
 interface RequestCardProps {
   request: Request;
@@ -34,6 +36,9 @@ function isNew(createdAt: string, requestId: string): boolean {
 }
 
 export function RequestCard({ request, showControls = false, onEdit, onDelete }: RequestCardProps) {
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatRecipient, setChatRecipient] = useState<{email: string, name: string, role: 'client' | 'inspector'} | null>(null);
+  
   const truncateNotes = (notes: string, maxLength: number = 100) =>
     notes.length > maxLength ? `${notes.substring(0, maxLength)}...` : notes;
 
@@ -312,6 +317,23 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                       <Button 
                         size="sm" 
                         variant="outline" 
+                        className="text-xs bg-white hover:bg-blue-50 border-blue-300 text-blue-600"
+                        onClick={() => {
+                          setChatRecipient({
+                            email,
+                            name: inspector!.displayName,
+                            role: 'inspector'
+                          });
+                          setChatOpen(true);
+                        }}
+                        data-testid={`button-chat-inspector-${email}`}
+                      >
+                        <MessageCircle className="h-3 w-3 mr-1" />
+                        Chat
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
                         className="text-xs bg-white hover:bg-green-50 border-green-300 text-green-600"
                         onClick={() => handleAcceptOffer(email)}
                         data-testid={`button-accept-offer-${email}`}
@@ -349,6 +371,21 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
           </div>
         )}
       </CardContent>
+      
+      {/* Chat Dialog */}
+      {chatOpen && chatRecipient && (
+        <ChatDialog
+          request={request}
+          recipientEmail={chatRecipient.email}
+          recipientName={chatRecipient.name}
+          recipientRole={chatRecipient.role}
+          isOpen={chatOpen}
+          onClose={() => {
+            setChatOpen(false);
+            setChatRecipient(null);
+          }}
+        />
+      )}
     </Card>
   );
 }
