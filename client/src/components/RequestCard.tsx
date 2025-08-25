@@ -3,6 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { InspectorActionButtons } from '@/components/InspectorActionButtons';
+import { RequestStatusBadge } from '@/components/RequestStatusBadge';
 import { Request } from '@/store/localStore';
 import { Calendar, Home, DollarSign } from 'lucide-react';
 
@@ -51,6 +52,7 @@ export function RequestCard({ request }: RequestCardProps) {
               >
                 {request.type === 'client_request' ? 'Client Request' : 'Open Request'}
               </Badge>
+              <RequestStatusBadge requestId={request.id} />
             </div>
             <p className="text-sm text-muted mb-1" data-testid={`text-request-client-${request.id}`}>
               {request.client.name} • {obfuscateEmail(request.client.email)}
