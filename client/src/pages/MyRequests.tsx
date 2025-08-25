@@ -41,7 +41,7 @@ type UpdateRequestData = z.infer<typeof updateRequestSchema>;
 
 export default function MyRequests() {
   const { user } = useAuth();
-  const { getClientRequests, getCompletedClientRequests, updateRequest, deleteRequest } = useLocalStore();
+  const { getClientRequests, updateRequest, deleteRequest } = useLocalStore();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [editingRequest, setEditingRequest] = useState<string | null>(null);

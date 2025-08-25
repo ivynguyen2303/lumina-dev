@@ -6,8 +6,7 @@ import { InspectorActionButtons } from '@/components/InspectorActionButtons';
 import { RequestStatusBadge } from '@/components/RequestStatusBadge';
 import { Request, useLocalStore } from '@/store/localStore';
 import { useAuth } from '@/auth/AuthProvider';
-import { Calendar, Home, DollarSign, User, Edit2, Trash2, Check } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { Calendar, Home, DollarSign, User, Edit2, Trash2 } from 'lucide-react';
 
 interface RequestCardProps {
   request: Request;
@@ -46,9 +45,8 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
     }
   };
 
-  const { getAllInspectorProfiles, setInspectorResponse, acceptInspectorOffer, markRequestCompleted, getRequestStatus } = useLocalStore();
+  const { getAllInspectorProfiles, setInspectorResponse, acceptInspectorOffer } = useLocalStore();
   const { user } = useAuth();
-  const { toast } = useToast();
   const allInspectors = getAllInspectorProfiles();
 
   // Get pending offers for this request (for client view)  
@@ -106,39 +104,6 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                 {request.type === 'client_request' ? 'Client Request' : 'Open Request'}
               </Badge>
               <RequestStatusBadge requestId={request.id} />
-              {/* Close/Complete button for confirmed requests */}
-              {(() => {
-                if (!user) return null;
-                
-                const requestStatus = getRequestStatus(request.id, request.client.email);
-                const isConfirmed = requestStatus === 'accepted';
-                
-                // Show complete button for confirmed requests (both client and inspector can close)
-                if (isConfirmed) {
-                  const isMyRequest = (user.role === 'client' && request.client.email === user.email) ||
-                                     (user.role === 'inspector' && request.inspectorResponses?.[user.email] === 'accepted');
-                  
-                  if (isMyRequest) {
-                    return (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          if (markRequestCompleted(request.id)) {
-                            toast({ title: "Request completed", description: "The request has been marked as completed." });
-                          }
-                        }}
-                        className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-300"
-                        data-testid={`button-complete-${request.id}`}
-                      >
-                        <Check className="h-3 w-3 mr-1" />
-                        Complete
-                      </Button>
-                    );
-                  }
-                }
-                return null;
-              })()}
             </div>
             <p className="text-sm text-muted mb-1" data-testid={`text-request-client-${request.id}`}>
               {request.client.name} • {obfuscateEmail(request.client.email)}

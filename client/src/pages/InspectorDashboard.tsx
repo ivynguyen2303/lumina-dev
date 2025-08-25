@@ -12,7 +12,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { LayoutDashboard, Heart, Settings, Plus, Briefcase, Calendar, Check, Clock } from 'lucide-react';
 
 export default function InspectorDashboard() {
-  const { requests, getMyInterests, getConfirmedRequests, getCompletedRequests, getPendingOffers, getOpenRequestsForInspector, getClientRequestsForInspector, inspectorProfile } = useLocalStore();
+  const { requests, getMyInterests, getConfirmedRequests, getPendingOffers, getOpenRequestsForInspector, getClientRequestsForInspector, inspectorProfile } = useLocalStore();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('client-requests');
   
@@ -22,7 +22,6 @@ export default function InspectorDashboard() {
   const myInterests = getMyInterests();
   const pendingOffers = getPendingOffers();
   const confirmedRequests = getConfirmedRequests();
-  const completedRequests = getCompletedRequests();
   
 
   return (
@@ -42,7 +41,7 @@ export default function InspectorDashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="grid md:grid-cols-6 gap-4 mb-8">
+        <div className="grid md:grid-cols-5 gap-4 mb-8">
           
           <Card className="bg-white rounded-lg shadow hover:shadow-md transition-shadow">
             <CardContent className="p-6 text-center">
@@ -122,25 +121,6 @@ export default function InspectorDashboard() {
 
           <Card className="bg-white rounded-lg shadow hover:shadow-md transition-shadow">
             <CardContent className="p-6 text-center">
-              <Check className="mx-auto h-8 w-8 text-gray-500 mb-3" />
-              <h3 className="font-semibold text-secondary mb-2">Completed</h3>
-              <p className="text-2xl font-bold text-gray-500" data-testid="text-completed-requests-count">
-                {completedRequests.length}
-              </p>
-              <Button 
-                size="sm" 
-                variant="outline" 
-                className="mt-2"
-                onClick={() => setActiveTab('completed')}
-                data-testid="button-view-completed-requests"
-              >
-                View Details
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-white rounded-lg shadow hover:shadow-md transition-shadow">
-            <CardContent className="p-6 text-center">
               <Settings className="mx-auto h-8 w-8 text-muted mb-3" />
               <h3 className="font-semibold text-secondary mb-2">Base Price</h3>
               <p className="text-2xl font-bold text-accent" data-testid="text-base-price">
@@ -161,7 +141,7 @@ export default function InspectorDashboard() {
 
         {/* Main Dashboard Content */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-7">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="client-requests" data-testid="tab-client-requests">
               <Calendar className="mr-2 h-4 w-4" />
               Client Requests
@@ -177,10 +157,6 @@ export default function InspectorDashboard() {
             <TabsTrigger value="confirmed" data-testid="tab-confirmed-requests">
               <Check className="mr-2 h-4 w-4" />
               Confirmed
-            </TabsTrigger>
-            <TabsTrigger value="completed" data-testid="tab-completed-requests">
-              <Check className="mr-2 h-4 w-4" />
-              Completed
             </TabsTrigger>
             <TabsTrigger value="availability" data-testid="tab-availability">
               <Calendar className="mr-2 h-4 w-4" />
@@ -308,30 +284,6 @@ export default function InspectorDashboard() {
             ) : (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {confirmedRequests.map((request) => (
-                  <RequestCard key={request.id} request={request} />
-                ))}
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="completed" className="space-y-6">
-            <h2 className="text-2xl font-semibold text-secondary">Completed Requests</h2>
-            
-            {completedRequests.length === 0 ? (
-              <Card className="bg-white rounded-xl shadow-lg">
-                <CardContent className="p-12 text-center">
-                  <Check className="mx-auto h-12 w-12 text-muted mb-4" />
-                  <h3 className="text-lg font-semibold text-secondary mb-2" data-testid="text-no-completed-requests">
-                    No completed requests yet
-                  </h3>
-                  <p className="text-muted mb-4">
-                    Once you complete inspection requests, they'll appear here for your records.
-                  </p>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {completedRequests.map((request) => (
                   <RequestCard key={request.id} request={request} />
                 ))}
               </div>
