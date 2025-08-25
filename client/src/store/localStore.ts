@@ -326,6 +326,7 @@ export function useLocalStore() {
         };
       });
       localStorage.setItem(SHARED_REQUESTS_KEY, JSON.stringify(updatedRequests));
+      console.log('🔄 [INSPECTOR RESPONSE] Data saved to localStorage, updated request:', updatedRequests.find(r => r.id === requestId)?.inspectorResponses);
       setStore(prev => ({ ...prev, requests: updatedRequests }));
       console.log('🔄 [INSPECTOR RESPONSE] Store updated, new requests count:', updatedRequests.length);
       broadcast();
@@ -399,12 +400,16 @@ export function useLocalStore() {
   const getConfirmedRequests = () => {
     const email = store.inspectorProfile?.email;
     if (!email) return [];
-    const confirmed = store.requests.filter(req => {
+    
+    // Get fresh data from localStorage to ensure we have the latest
+    const freshRequests = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+    
+    const confirmed = freshRequests.filter(req => {
       const isOpen = req.status === 'open';
       const response = req.inspectorResponses?.[email];
       const isAccepted = response === 'accepted';
       
-      console.log('🔍 [CONFIRMED REQUESTS] Checking request:', {
+      console.log('🔍 [CONFIRMED REQUESTS] Checking request (fresh data):', {
         id: req.id,
         isOpen,
         response,
@@ -416,7 +421,7 @@ export function useLocalStore() {
       return isOpen && isAccepted;
     });
     
-    console.log('🔍 [CONFIRMED REQUESTS] Found confirmed requests:', confirmed.length);
+    console.log('🔍 [CONFIRMED REQUESTS] Found confirmed requests:', confirmed.length, confirmed.map(r => r.id));
     return confirmed;
   };
 
