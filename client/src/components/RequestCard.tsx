@@ -32,7 +32,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
   const truncateNotes = (notes: string, maxLength: number = 100) =>
     notes.length > maxLength ? `${notes.substring(0, maxLength)}...` : notes;
 
-  const { getAllInspectorProfiles } = useLocalStore();
+  const { getAllInspectorProfiles, setInspectorResponse } = useLocalStore();
   const { user } = useAuth();
   const allInspectors = getAllInspectorProfiles();
 
@@ -57,6 +57,14 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
   };
 
   const pendingOffers = getPendingOffersForRequest();
+
+  const handleAcceptOffer = (inspectorEmail: string) => {
+    setInspectorResponse(request.id, inspectorEmail, 'accepted');
+  };
+
+  const handleDeclineOffer = (inspectorEmail: string) => {
+    setInspectorResponse(request.id, inspectorEmail, 'clear');
+  };
 
   return (
     <Card className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow" data-testid={`card-request-${request.id}`}>
@@ -197,10 +205,22 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                     </div>
                   </div>
                   <div className="flex space-x-2">
-                    <Button size="sm" variant="outline" className="text-xs">
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className="text-xs"
+                      onClick={() => handleAcceptOffer(email)}
+                      data-testid={`button-accept-offer-${email}`}
+                    >
                       Accept
                     </Button>
-                    <Button size="sm" variant="outline" className="text-xs text-red-600 hover:text-red-700">
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className="text-xs text-red-600 hover:text-red-700"
+                      onClick={() => handleDeclineOffer(email)}
+                      data-testid={`button-decline-offer-${email}`}
+                    >
                       Decline
                     </Button>
                   </div>
