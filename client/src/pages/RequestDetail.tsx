@@ -95,11 +95,7 @@ export default function RequestDetail() {
                   )}
                 </div>
 
-                <InterestButton 
-                  requestId={request.id} 
-                  interestCount={request.interestCount}
-                  className="mb-6"
-                />
+                {/* Interest button removed - not needed in View Details */}
               </CardContent>
             </Card>
 
