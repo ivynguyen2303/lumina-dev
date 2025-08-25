@@ -2,7 +2,7 @@ import { Link } from 'wouter';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { InterestButton } from '@/components/InterestButton';
+import { InspectorActionButtons } from '@/components/InspectorActionButtons';
 import { Request } from '@/store/localStore';
 import { Calendar, Home, DollarSign } from 'lucide-react';
 
@@ -104,8 +104,8 @@ export function RequestCard({ request }: RequestCardProps) {
             </Link>
           </div>
 
-          {/* Interest button stays in sync via store */}
-          <InterestButton requestId={request.id} interestCount={request.interestCount} />
+          {/* Inspector action buttons */}
+          <InspectorActionButtons requestId={request.id} />
         </div>
       </CardContent>
     </Card>

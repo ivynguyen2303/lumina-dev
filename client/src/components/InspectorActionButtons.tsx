@@ -1,0 +1,81 @@
+import React, { useMemo } from 'react';
+import { Button } from '@/components/ui/button';
+import { useLocalStore } from '@/store/localStore';
+import { X, Heart, Check } from 'lucide-react';
+
+interface Props {
+  requestId: string;
+}
+
+export function InspectorActionButtons({ requestId }: Props) {
+  const { inspectorProfile, requests, setInspectorResponse } = useLocalStore();
+
+  const { currentResponse, disabled } = useMemo(() => {
+    const request = requests.find(x => x.id === requestId);
+    if (!request) return { currentResponse: null, disabled: true };
+    
+    const email = inspectorProfile?.email ?? '';
+    const response = request.inspectorResponses?.[email] || null;
+    
+    return {
+      currentResponse: response,
+      disabled: !email
+    };
+  }, [inspectorProfile?.email, requestId, requests]);
+
+  const handleResponse = (response: 'denied' | 'interested' | 'accepted') => {
+    if (disabled) return;
+    setInspectorResponse(requestId, inspectorProfile.email, response);
+  };
+
+  if (disabled) return null;
+
+  return (
+    <div className="flex space-x-2" data-testid={`inspector-actions-${requestId}`}>
+      <Button
+        variant={currentResponse === 'denied' ? 'default' : 'outline'}
+        size="sm"
+        onClick={() => handleResponse('denied')}
+        className={`p-2 ${
+          currentResponse === 'denied' 
+            ? 'bg-red-500 hover:bg-red-600 text-white' 
+            : 'border-red-300 text-red-600 hover:bg-red-50'
+        }`}
+        title="Deny Request"
+        data-testid={`button-deny-${requestId}`}
+      >
+        <X className="h-4 w-4" />
+      </Button>
+      
+      <Button
+        variant={currentResponse === 'interested' ? 'default' : 'outline'}
+        size="sm"
+        onClick={() => handleResponse('interested')}
+        className={`p-2 ${
+          currentResponse === 'interested' 
+            ? 'bg-rose-500 hover:bg-rose-600 text-white' 
+            : 'border-rose-300 text-rose-600 hover:bg-rose-50'
+        }`}
+        title="Express Interest"
+        data-testid={`button-interested-${requestId}`}
+      >
+        <Heart className="h-4 w-4" />
+      </Button>
+      
+      <Button
+        variant={currentResponse === 'accepted' ? 'default' : 'outline'}
+        size="sm"
+        onClick={() => handleResponse('accepted')}
+        className={`p-2 ${
+          currentResponse === 'accepted' 
+            ? 'bg-green-500 hover:bg-green-600 text-white' 
+            : 'border-green-300 text-green-600 hover:bg-green-50'
+        }`}
+        title="Accept Request"
+        data-testid={`button-accept-${requestId}`}
+      >
+        <Check className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+}

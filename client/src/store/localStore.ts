@@ -21,6 +21,8 @@ export interface Request {
   notes: string;
   interestCount: number;
   interestedInspectorEmails: string[];
+  // New field to track individual inspector responses
+  inspectorResponses?: Record<string, 'denied' | 'interested' | 'accepted'>;
 }
 
 export interface InspectorProfile {
@@ -290,6 +292,40 @@ export function useLocalStore() {
     }
   };
 
+  const setInspectorResponse = (requestId: string, inspectorEmail: string, response: 'denied' | 'interested' | 'accepted') => {
+    if (!inspectorEmail) return;
+    try {
+      const current = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+      const updatedRequests: Request[] = current.map(req => {
+        if (req.id !== requestId) return req;
+        
+        const responses = req.inspectorResponses || {};
+        responses[inspectorEmail] = response;
+        
+        // Also update interested emails for backward compatibility
+        const interestedSet = new Set(req.interestedInspectorEmails);
+        if (response === 'interested') {
+          interestedSet.add(inspectorEmail);
+        } else {
+          interestedSet.delete(inspectorEmail);
+        }
+        const emails = Array.from(interestedSet);
+        
+        return { 
+          ...req, 
+          inspectorResponses: responses,
+          interestedInspectorEmails: emails, 
+          interestCount: emails.length 
+        };
+      });
+      localStorage.setItem(SHARED_REQUESTS_KEY, JSON.stringify(updatedRequests));
+      setStore(prev => ({ ...prev, requests: updatedRequests }));
+      broadcast();
+    } catch (error) {
+      console.error('setInspectorResponse failed:', error);
+    }
+  };
+
   const updateInspectorProfile = (updates: Partial<InspectorProfile>) => {
     setStore(prev => {
       const updatedProfile = { ...prev.inspectorProfile, ...updates };
@@ -351,6 +387,14 @@ export function useLocalStore() {
   const getRequestById = (id: string) => store.requests.find(req => req.id === id);
   const getMyInterests = () =>
     store.requests.filter(req => req.interestedInspectorEmails?.includes(store.inspectorProfile.email));
+
+  const getConfirmedRequests = () => {
+    const email = store.inspectorProfile?.email;
+    if (!email) return [];
+    return store.requests.filter(req => 
+      req.status === 'open' && req.inspectorResponses?.[email] === 'accepted'
+    );
+  };
 
   const createBookingFromTimeSlot = (
     timeSlotId: string,
@@ -523,6 +567,7 @@ export function useLocalStore() {
     allInspectorProfiles: store.allInspectorProfiles,
     addRequest,
     toggleInterest,
+    setInspectorResponse,
     updateInspectorProfile,
     setCurrentInspectorProfile,
     addInspectorProfile,
@@ -531,6 +576,7 @@ export function useLocalStore() {
     removeInspectorProfile,
     getRequestById,
     getMyInterests,
+    getConfirmedRequests,
     debugLocalStorage,
     createBookingFromTimeSlot,
     createOpenRequest,

@@ -9,10 +9,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { useLocalStore } from '@/store/localStore';
 import { useAuth } from '@/auth/AuthProvider';
-import { LayoutDashboard, Heart, Settings, Plus, Briefcase, Calendar } from 'lucide-react';
+import { LayoutDashboard, Heart, Settings, Plus, Briefcase, Calendar, Check } from 'lucide-react';
 
 export default function InspectorDashboard() {
-  const { requests, getMyInterests, inspectorProfile } = useLocalStore();
+  const { requests, getMyInterests, getConfirmedRequests, inspectorProfile } = useLocalStore();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('client-requests');
   
@@ -58,7 +58,9 @@ export default function InspectorDashboard() {
   console.log('🏠 [INSPECTOR DASHBOARD] Client requests:', clientRequests);
   
   const myInterests = getMyInterests();
+  const confirmedRequests = getConfirmedRequests();
   console.log('🏠 [INSPECTOR DASHBOARD] My interests:', myInterests.length);
+  console.log('🏠 [INSPECTOR DASHBOARD] Confirmed requests:', confirmedRequests.length);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -77,7 +79,7 @@ export default function InspectorDashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="grid md:grid-cols-3 gap-4 mb-8">
+        <div className="grid md:grid-cols-4 gap-4 mb-8">
           
           <Card className="bg-white rounded-lg shadow hover:shadow-md transition-shadow">
             <CardContent className="p-6 text-center">
@@ -119,6 +121,25 @@ export default function InspectorDashboard() {
           
           <Card className="bg-white rounded-lg shadow hover:shadow-md transition-shadow">
             <CardContent className="p-6 text-center">
+              <Check className="mx-auto h-8 w-8 text-green-500 mb-3" />
+              <h3 className="font-semibold text-secondary mb-2">Confirmed</h3>
+              <p className="text-2xl font-bold text-green-500" data-testid="text-confirmed-requests-count">
+                {confirmedRequests.length}
+              </p>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                className="mt-2"
+                onClick={() => setActiveTab('confirmed')}
+                data-testid="button-view-confirmed-requests"
+              >
+                View Details
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white rounded-lg shadow hover:shadow-md transition-shadow">
+            <CardContent className="p-6 text-center">
               <Settings className="mx-auto h-8 w-8 text-muted mb-3" />
               <h3 className="font-semibold text-secondary mb-2">Base Price</h3>
               <p className="text-2xl font-bold text-accent" data-testid="text-base-price">
@@ -139,7 +160,7 @@ export default function InspectorDashboard() {
 
         {/* Main Dashboard Content */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="client-requests" data-testid="tab-client-requests">
               <Calendar className="mr-2 h-4 w-4" />
               Client Requests
@@ -147,6 +168,10 @@ export default function InspectorDashboard() {
             <TabsTrigger value="interests" data-testid="tab-my-interests">
               <Heart className="mr-2 h-4 w-4" />
               My Interests
+            </TabsTrigger>
+            <TabsTrigger value="confirmed" data-testid="tab-confirmed-requests">
+              <Check className="mr-2 h-4 w-4" />
+              Confirmed
             </TabsTrigger>
             <TabsTrigger value="availability" data-testid="tab-availability">
               <Calendar className="mr-2 h-4 w-4" />
@@ -214,6 +239,36 @@ export default function InspectorDashboard() {
             ) : (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {myInterests.map((request) => (
+                  <RequestCard key={request.id} request={request} />
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="confirmed" className="space-y-6">
+            <h2 className="text-2xl font-semibold text-secondary">Confirmed Requests</h2>
+            
+            {confirmedRequests.length === 0 ? (
+              <Card className="bg-white rounded-xl shadow-lg">
+                <CardContent className="p-12 text-center">
+                  <Check className="mx-auto h-12 w-12 text-muted mb-4" />
+                  <h3 className="text-lg font-semibold text-secondary mb-2" data-testid="text-no-confirmed-requests">
+                    No confirmed requests yet
+                  </h3>
+                  <p className="text-muted mb-4">
+                    Once you accept inspection requests, they'll appear here for tracking.
+                  </p>
+                  <Link href="/requests">
+                    <Button data-testid="button-browse-for-confirmation">
+                      <Check className="mr-2 h-4 w-4" />
+                      Browse Open Requests
+                    </Button>
+                  </Link>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {confirmedRequests.map((request) => (
                   <RequestCard key={request.id} request={request} />
                 ))}
               </div>
