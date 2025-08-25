@@ -6,7 +6,7 @@ import { InspectorActionButtons } from '@/components/InspectorActionButtons';
 import { RequestStatusBadge } from '@/components/RequestStatusBadge';
 import { Request, useLocalStore } from '@/store/localStore';
 import { useAuth } from '@/auth/AuthProvider';
-import { Calendar, Home, DollarSign, User, Edit2, Trash2, Heart, CheckCircle, Mail, Phone } from 'lucide-react';
+import { Calendar, Home, DollarSign, User, Edit2, Trash2, Heart, CheckCircle, Mail, Phone, Star, MapPin, Briefcase } from 'lucide-react';
 
 interface RequestCardProps {
   request: Request;
@@ -272,39 +272,103 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
               <User className="w-4 h-4 mr-2 text-blue-500" />
               <span className="text-sm font-medium text-blue-600">Offers From Inspectors</span>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-3">
               {pendingOffers.map(({ email, inspector }) => (
-                <div key={email} className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
-                  <div className="flex items-center space-x-3">
-                    <img 
-                      src={inspector!.image || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&crop=face'} 
-                      alt={inspector!.displayName} 
-                      className="w-8 h-8 rounded-full object-cover"
-                    />
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">{inspector!.displayName}</p>
-                      <p className="text-xs text-gray-500">Licensed & Insured</p>
+                <div key={email} className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center space-x-3">
+                      <img 
+                        src={inspector!.image || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&crop=face'} 
+                        alt={inspector!.displayName} 
+                        className="w-12 h-12 rounded-full object-cover"
+                      />
+                      <div>
+                        <p className="text-sm font-medium text-gray-900" data-testid={`text-offer-inspector-name-${email}`}>
+                          {inspector!.displayName}
+                        </p>
+                        <div className="flex items-center mt-1">
+                          <div className="flex">
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <Star 
+                                key={i} 
+                                className={`h-3 w-3 ${
+                                  i < Math.floor(inspector!.rating || 5) 
+                                    ? 'fill-yellow-400 text-yellow-400' 
+                                    : 'text-gray-300'
+                                }`} 
+                              />
+                            ))}
+                          </div>
+                          <span className="ml-1 text-xs text-gray-500">
+                            {inspector!.rating || 5.0} ({inspector!.reviewCount || 0})
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-1">
+                          {inspector!.yearsExperience || 1} years experience • Licensed & Insured
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex space-x-2">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="text-xs bg-white hover:bg-green-50 border-green-300 text-green-600"
+                        onClick={() => handleAcceptOffer(email)}
+                        data-testid={`button-accept-offer-${email}`}
+                      >
+                        Accept
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="text-xs bg-white hover:bg-red-50 border-red-300 text-red-600"
+                        onClick={() => handleDeclineOffer(email)}
+                        data-testid={`button-decline-offer-${email}`}
+                      >
+                        Decline
+                      </Button>
                     </div>
                   </div>
-                  <div className="flex space-x-2">
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="text-xs"
-                      onClick={() => handleAcceptOffer(email)}
-                      data-testid={`button-accept-offer-${email}`}
-                    >
-                      Accept
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="text-xs text-red-600 hover:text-red-700"
-                      onClick={() => handleDeclineOffer(email)}
-                      data-testid={`button-decline-offer-${email}`}
-                    >
-                      Decline
-                    </Button>
+                  
+                  {/* Inspector Contact & Details */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-blue-200">
+                    <div className="flex items-center text-xs text-gray-600">
+                      <Mail className="w-3 h-3 mr-1" />
+                      <span data-testid={`text-offer-inspector-email-${email}`}>{inspector!.email}</span>
+                    </div>
+                    {inspector!.phone && (
+                      <div className="flex items-center text-xs text-gray-600">
+                        <Phone className="w-3 h-3 mr-1" />
+                        <span data-testid={`text-offer-inspector-phone-${email}`}>{inspector!.phone}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center text-xs text-gray-600">
+                      <MapPin className="w-3 h-3 mr-1" />
+                      <span data-testid={`text-offer-inspector-location-${email}`}>
+                        {inspector!.location || 'San Francisco, CA'}
+                      </span>
+                    </div>
+                    <div className="flex items-center text-xs text-gray-600">
+                      <Briefcase className="w-3 h-3 mr-1" />
+                      <span data-testid={`text-offer-inspector-specialties-${email}`}>
+                        {inspector!.specialties.slice(0, 2).join(', ')}
+                        {inspector!.specialties.length > 2 && ' +more'}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  {/* View Full Profile Link */}
+                  <div className="mt-3 pt-3 border-t border-blue-200">
+                    <Link href={`/inspectors/${encodeURIComponent(inspector!.email)}`}>
+                      <Button 
+                        variant="link" 
+                        size="sm" 
+                        className="text-xs text-blue-600 hover:text-blue-700 p-0 h-auto"
+                        data-testid={`link-view-profile-${email}`}
+                      >
+                        View Full Profile →
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               ))}
