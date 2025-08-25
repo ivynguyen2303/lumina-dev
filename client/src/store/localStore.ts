@@ -309,7 +309,6 @@ export function useLocalStore() {
           responses[inspectorEmail] = response;
         }
 
-
         // Also update interested emails for backward compatibility
         const interestedSet = new Set(req.interestedInspectorEmails);
         if (response === 'interested') {
@@ -331,6 +330,41 @@ export function useLocalStore() {
       broadcast();
     } catch (error) {
       console.error('setInspectorResponse failed:', error);
+    }
+  };
+
+  const acceptInspectorOffer = (requestId: string, inspectorEmail: string) => {
+    if (!inspectorEmail) return;
+    try {
+      const current = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+
+      const updatedRequests: Request[] = current.map(req => {
+        if (req.id !== requestId) return req;
+
+        const responses = req.inspectorResponses || {};
+        responses[inspectorEmail] = 'accepted';
+
+        // Clear all other pending offers since this request is now assigned
+        Object.keys(responses).forEach(email => {
+          if (email !== inspectorEmail && responses[email] === 'pending_offer') {
+            delete responses[email];
+          }
+        });
+
+        // Change status to matched so it no longer shows in open requests
+        return { 
+          ...req, 
+          status: 'matched' as const,
+          inspectorResponses: responses,
+          interestedInspectorEmails: [], 
+          interestCount: 0 
+        };
+      });
+      localStorage.setItem(SHARED_REQUESTS_KEY, JSON.stringify(updatedRequests));
+      setStore(prev => ({ ...prev, requests: updatedRequests }));
+      broadcast();
+    } catch (error) {
+      console.error('acceptInspectorOffer failed:', error);
     }
   };
 
@@ -653,6 +687,7 @@ export function useLocalStore() {
     addRequest,
     toggleInterest,
     setInspectorResponse,
+    acceptInspectorOffer,
     updateInspectorProfile,
     setCurrentInspectorProfile,
     addInspectorProfile,

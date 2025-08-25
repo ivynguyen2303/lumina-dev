@@ -32,7 +32,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
   const truncateNotes = (notes: string, maxLength: number = 100) =>
     notes.length > maxLength ? `${notes.substring(0, maxLength)}...` : notes;
 
-  const { getAllInspectorProfiles, setInspectorResponse } = useLocalStore();
+  const { getAllInspectorProfiles, setInspectorResponse, acceptInspectorOffer } = useLocalStore();
   const { user } = useAuth();
   const allInspectors = getAllInspectorProfiles();
 
@@ -59,7 +59,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
   const pendingOffers = getPendingOffersForRequest();
 
   const handleAcceptOffer = (inspectorEmail: string) => {
-    setInspectorResponse(request.id, inspectorEmail, 'accepted');
+    acceptInspectorOffer(request.id, inspectorEmail);
   };
 
   const handleDeclineOffer = (inspectorEmail: string) => {
