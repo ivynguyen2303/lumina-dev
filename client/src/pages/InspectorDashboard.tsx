@@ -12,7 +12,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { LayoutDashboard, Heart, Settings, Plus, Briefcase, Calendar, Check } from 'lucide-react';
 
 export default function InspectorDashboard() {
-  const { requests, getMyInterests, getConfirmedRequests, inspectorProfile } = useLocalStore();
+  const { requests, getMyInterests, getConfirmedRequests, getOpenRequestsForInspector, getClientRequestsForInspector, inspectorProfile } = useLocalStore();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('client-requests');
   

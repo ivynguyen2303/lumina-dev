@@ -396,6 +396,46 @@ export function useLocalStore() {
     );
   };
 
+  const getOpenRequestsForInspector = () => {
+    const email = store.inspectorProfile?.email;
+    if (!email) return [];
+    return store.requests.filter(req => {
+      if (req.status !== 'open') return false;
+      if (req.type === 'open_request') {
+        // Hide denied requests from inspector view
+        return req.inspectorResponses?.[email] !== 'denied';
+      }
+      return false;
+    });
+  };
+
+  const getClientRequestsForInspector = () => {
+    const email = store.inspectorProfile?.email;
+    if (!email) return [];
+    return store.requests.filter(req => {
+      if (req.status !== 'open') return false;
+      if (req.type === 'client_request' && req.targetInspectorEmail === email) {
+        // Hide denied requests from inspector view
+        return req.inspectorResponses?.[email] !== 'denied';
+      }
+      return false;
+    });
+  };
+
+  const getRequestStatus = (requestId: string, clientEmail: string) => {
+    const request = store.requests.find(req => req.id === requestId);
+    if (!request) return 'unknown';
+    
+    // Check if any inspector has denied this client's request
+    const responses = request.inspectorResponses || {};
+    const hasBeenDenied = Object.values(responses).includes('denied');
+    const hasBeenAccepted = Object.values(responses).includes('accepted');
+    
+    if (hasBeenAccepted) return 'accepted';
+    if (hasBeenDenied) return 'closed';
+    return 'open';
+  };
+
   const createBookingFromTimeSlot = (
     timeSlotId: string,
     inspectorId: string,
@@ -577,6 +617,9 @@ export function useLocalStore() {
     getRequestById,
     getMyInterests,
     getConfirmedRequests,
+    getOpenRequestsForInspector,
+    getClientRequestsForInspector,
+    getRequestStatus,
     debugLocalStorage,
     createBookingFromTimeSlot,
     createOpenRequest,
