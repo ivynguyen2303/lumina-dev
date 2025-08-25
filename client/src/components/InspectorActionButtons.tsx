@@ -24,10 +24,15 @@ export function InspectorActionButtons({ requestId }: Props) {
   }, [inspectorProfile?.email, requestId, requests]);
 
   const handleResponse = (response: 'denied' | 'interested' | 'accepted') => {
-    console.log('🔘 [BUTTON CLICK] Response clicked:', { response, requestId, disabled, email: inspectorProfile?.email });
     if (disabled) return;
-    setInspectorResponse(requestId, inspectorProfile.email, response);
-    console.log('🔘 [BUTTON CLICK] setInspectorResponse called');
+    
+    // If clicking the same button that's already active, clear it (toggle off)
+    if (currentResponse === response) {
+      setInspectorResponse(requestId, inspectorProfile.email, 'clear');
+    } else {
+      // Set the new response
+      setInspectorResponse(requestId, inspectorProfile.email, response);
+    }
   };
 
   if (disabled) return null;

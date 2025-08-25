@@ -293,7 +293,7 @@ export function useLocalStore() {
     }
   };
 
-  const setInspectorResponse = (requestId: string, inspectorEmail: string, response: 'denied' | 'interested' | 'accepted') => {
+  const setInspectorResponse = (requestId: string, inspectorEmail: string, response: 'denied' | 'interested' | 'accepted' | 'clear') => {
     if (!inspectorEmail) return;
     try {
       console.log('🔄 [INSPECTOR RESPONSE] Setting response:', { requestId, inspectorEmail, response });
@@ -306,7 +306,12 @@ export function useLocalStore() {
         if (req.id !== requestId) return req;
 
         const responses = req.inspectorResponses || {};
-        responses[inspectorEmail] = response;
+        if (response === 'clear') {
+          // Remove this inspector's response entirely
+          delete responses[inspectorEmail];
+        } else {
+          responses[inspectorEmail] = response;
+        }
 
         console.log('🔄 [INSPECTOR RESPONSE] Updated responses:', responses);
 
