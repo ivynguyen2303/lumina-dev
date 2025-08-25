@@ -208,7 +208,7 @@ export default function InspectorProfile() {
               <CardContent className="p-8">
                 <div className="flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-6">
                   <img 
-                    src={inspector.image || defaultInspectorImage} 
+                    src={inspector.image || defaultInspectorImage } 
                     alt={`${inspector.displayName} Profile Photo`} 
                     className="w-24 h-24 rounded-full object-cover"
                     data-testid="img-inspector-profile"
