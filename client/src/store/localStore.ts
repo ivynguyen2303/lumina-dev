@@ -454,8 +454,9 @@ export function useLocalStore() {
       if (req.status !== 'open') return false;
       if (req.type === 'client_request' && req.targetInspectorEmail === email) {
         const response = req.inspectorResponses?.[email];
-        // Hide denied AND accepted requests from this tab
-        return response !== 'denied' && response !== 'accepted';
+        // Hide denied, accepted, AND interested requests from this tab
+        // Interested requests show in "My Interests" instead
+        return response !== 'denied' && response !== 'accepted' && response !== 'interested';
       }
       return false;
     });
