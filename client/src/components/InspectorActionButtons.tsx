@@ -11,20 +11,21 @@ interface Props {
 export function InspectorActionButtons({ requestId }: Props) {
   const { inspectorProfile, requests, setInspectorResponse } = useLocalStore();
 
-  const { currentResponse, disabled } = useMemo(() => {
+  const { currentResponse, disabled, request } = useMemo(() => {
     const request = requests.find(x => x.id === requestId);
-    if (!request) return { currentResponse: null, disabled: true };
+    if (!request) return { currentResponse: null, disabled: true, request: null };
     
     const email = inspectorProfile?.email ?? '';
     const response = request.inspectorResponses?.[email] || null;
     
     return {
       currentResponse: response,
-      disabled: !email
+      disabled: !email,
+      request
     };
   }, [inspectorProfile?.email, requestId, requests]);
 
-  const handleResponse = (response: 'denied' | 'interested' | 'pending_offer') => {
+  const handleResponse = (response: 'denied' | 'interested' | 'pending_offer' | 'accepted') => {
     if (disabled) return;
     
     // Don't allow changes to accepted requests
@@ -37,7 +38,7 @@ export function InspectorActionButtons({ requestId }: Props) {
       setInspectorResponse(requestId, inspectorProfile.email, 'clear');
     } else {
       // Set the new response
-      setInspectorResponse(requestId, inspectorProfile.email, response);
+      setInspectorResponse(requestId, inspectorProfile.email, response as any);
     }
   };
 
@@ -99,13 +100,24 @@ export function InspectorActionButtons({ requestId }: Props) {
       <Button
         variant={currentResponse === 'pending_offer' || currentResponse === 'accepted' ? 'default' : 'outline'}
         size="sm"
-        onClick={() => handleResponse('pending_offer')}
+        onClick={() => {
+          // For client_request, clicking check should directly accept (confirm)
+          // For open_request, clicking check should make a pending offer
+          if (request?.type === 'client_request') {
+            handleResponse('accepted' as any);
+          } else {
+            handleResponse('pending_offer');
+          }
+        }}
         className={`p-2 ${
           currentResponse === 'pending_offer' || currentResponse === 'accepted'
             ? 'bg-green-500 hover:bg-green-600 text-white' 
             : 'border-green-300 text-green-600 hover:bg-green-50'
         }`}
-        title={currentResponse === 'accepted' ? 'Offer Accepted' : 'Make Offer'}
+        title={
+          currentResponse === 'accepted' ? 'Request Confirmed' :
+          request?.type === 'client_request' ? 'Confirm Request' : 'Make Offer'
+        }
         data-testid={`button-offer-${requestId}`}
       >
         <Check className="h-4 w-4" />

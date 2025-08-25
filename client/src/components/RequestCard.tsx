@@ -21,16 +21,29 @@ function obfuscateEmail(email: string): string {
   return `${local[0]}***@${domain}`;
 }
 
-function isNew(createdAt: string): boolean {
+function isNew(createdAt: string, requestId: string): boolean {
   const created = new Date(createdAt);
   const now = new Date();
   const hoursDiff = (now.getTime() - created.getTime()) / (1000 * 60 * 60);
-  return hoursDiff <= 48;
+  
+  // Check if request has been hovered over
+  const hoveredRequests = JSON.parse(localStorage.getItem('hoveredRequests') || '[]');
+  const hasBeenHovered = hoveredRequests.includes(requestId);
+  
+  return hoursDiff <= 48 && !hasBeenHovered;
 }
 
 export function RequestCard({ request, showControls = false, onEdit, onDelete }: RequestCardProps) {
   const truncateNotes = (notes: string, maxLength: number = 100) =>
     notes.length > maxLength ? `${notes.substring(0, maxLength)}...` : notes;
+
+  const handleMouseEnter = () => {
+    const hoveredRequests = JSON.parse(localStorage.getItem('hoveredRequests') || '[]');
+    if (!hoveredRequests.includes(request.id)) {
+      hoveredRequests.push(request.id);
+      localStorage.setItem('hoveredRequests', JSON.stringify(hoveredRequests));
+    }
+  };
 
   const { getAllInspectorProfiles, setInspectorResponse, acceptInspectorOffer } = useLocalStore();
   const { user } = useAuth();
@@ -67,7 +80,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
   };
 
   return (
-    <Card className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow" data-testid={`card-request-${request.id}`}>
+    <Card className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow" data-testid={`card-request-${request.id}`} onMouseEnter={handleMouseEnter}>
       <CardContent className="p-6">
         <div className="flex justify-between items-start mb-4">
           <div className="flex-1">
@@ -75,7 +88,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
               <h3 className="text-lg font-semibold text-secondary" data-testid={`text-request-location-${request.id}`}>
                 {request.property.cityZip}
               </h3>
-              {isNew(request.createdAt) && (
+              {isNew(request.createdAt, request.id) && (
                 <Badge className="bg-green-100 text-green-800 text-xs" data-testid={`badge-new-${request.id}`}>
                   New
                 </Badge>
