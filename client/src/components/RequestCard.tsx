@@ -45,6 +45,11 @@ export function RequestCard({ request }: RequestCardProps) {
       })
       .filter(offer => offer.inspector);
     
+    // Debug only when offers exist
+    if (offers.length > 0 && user?.role === 'client') {
+      console.log('✅ CLIENT can see', offers.length, 'pending offers for request', request.id);
+    }
+    
     return offers;
   };
 

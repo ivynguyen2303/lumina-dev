@@ -14,6 +14,7 @@ import { RequestStatusBadge } from '@/components/RequestStatusBadge';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStore } from '@/store/localStore';
 import { useAuth } from '@/auth/AuthProvider';
+import { RequestCard } from '@/components/RequestCard';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -94,22 +95,23 @@ export default function MyRequests() {
           const hours = String(date.getHours()).padStart(2, '0');
           const minutes = String(date.getMinutes()).padStart(2, '0');
           return `${year}-${month}-${day}T${hours}:${minutes}`;
-        } catch {
+        } catch (e) {
+          console.error('Error formatting date:', e);
           return '';
         }
       };
 
       form.reset({
-        clientName: request.client.name,
-        clientEmail: request.client.email,
+        clientName: request.client.name || '',
+        clientEmail: request.client.email || '',
         clientPhone: request.client.phone || '',
-        propertyAddress: request.property.address,
-        cityZip: request.property.cityZip,
-        preferredDate: formatDateForInput(request.schedule.preferredDate),
+        propertyAddress: request.property.address || '',
+        cityZip: request.property.cityZip || '',
+        preferredDate: formatDateForInput(request.schedule.preferredDate) || '',
         altDate: request.schedule.altDate ? formatDateForInput(request.schedule.altDate) : '',
-        propertyType: request.property.type as 'House' | 'Townhome' | 'Condo',
-        beds: request.property.beds,
-        baths: request.property.baths,
+        propertyType: request.property.type || 'House',
+        beds: request.property.beds || 0,
+        baths: request.property.baths || 0,
         sqft: request.property.sqft || 0,
         notes: request.notes || '',
         budget: request.budget || 0
@@ -118,15 +120,15 @@ export default function MyRequests() {
     }
   };
 
-  const onSubmitUpdate = async (data: UpdateRequestData) => {
+  const handleUpdate = async (data: UpdateRequestData) => {
     if (!editingRequest) return;
 
     try {
-      updateRequest(editingRequest, user.email, {
+      await updateRequest(editingRequest, user.email, {
         client: {
           name: data.clientName,
           email: data.clientEmail,
-          phone: data.clientPhone || ''
+          phone: data.clientPhone
         },
         property: {
           address: data.propertyAddress,
@@ -134,47 +136,44 @@ export default function MyRequests() {
           type: data.propertyType,
           beds: data.beds,
           baths: data.baths,
-          sqft: data.sqft || undefined
+          sqft: data.sqft
         },
         schedule: {
           preferredDate: data.preferredDate,
-          altDate: data.altDate || undefined,
+          altDate: data.altDate
         },
-        budget: data.budget || undefined,
         notes: data.notes || '',
+        budget: data.budget
       });
 
       toast({
-        title: "Request Updated",
-        description: "Your inspection request has been updated successfully.",
+        title: 'Request Updated',
+        description: 'Your inspection request has been updated successfully.',
       });
 
       setEditingRequest(null);
-      form.reset();
     } catch (error) {
       toast({
-        title: "Update Failed",
-        description: error instanceof Error ? error.message : "Failed to update request",
-        variant: "destructive"
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'Failed to update request',
+        variant: 'destructive',
       });
     }
   };
 
   const handleDelete = async (requestId: string) => {
     try {
-      deleteRequest(requestId, user.email);
-      
+      await deleteRequest(requestId, user.email);
       toast({
-        title: "Request Deleted",
-        description: "Your inspection request has been deleted successfully.",
+        title: 'Request Deleted',
+        description: 'Your inspection request has been deleted.',
       });
-
       setDeleteDialogOpen(null);
     } catch (error) {
       toast({
-        title: "Delete Failed", 
-        description: error instanceof Error ? error.message : "Failed to delete request",
-        variant: "destructive"
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'Failed to delete request',
+        variant: 'destructive',
       });
     }
   };
@@ -209,62 +208,53 @@ export default function MyRequests() {
           </Card>
         ) : (
           <div className="space-y-6">
-            {myRequests.map((request) => {
-              const requestStatus = getRequestStatus(request.id, user.email);
-              const showOpenStatus = requestStatus === 'open';
-              
-              return (
-              <Card key={request.id} className="bg-white rounded-xl shadow-lg" data-testid={`card-my-request-${request.id}`}>
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-2 mb-2">
-                        <CardTitle className="text-xl">{request.property.cityZip}</CardTitle>
-                        <Badge 
-                          className={`text-xs ${
-                            request.type === 'client_request' 
-                              ? 'bg-blue-100 text-blue-800' 
-                              : 'bg-purple-100 text-purple-800'
-                          }`}
+            {myRequests.map((request) => (
+              <div key={request.id} className="space-y-4">
+                <RequestCard request={request} />
+                
+                {/* Edit and Delete controls */}
+                <div className="flex justify-between items-center bg-gray-50 p-3 rounded-lg">
+                  <div className="flex items-center space-x-3 text-sm text-gray-600">
+                    <Badge 
+                      className={`text-xs ${
+                        request.type === 'client_request' 
+                          ? 'bg-blue-100 text-blue-800' 
+                          : 'bg-purple-100 text-purple-800'
+                      }`}
+                    >
+                      {request.type === 'client_request' ? 'Client Request' : 'Open Request'}
+                    </Badge>
+                    <span>
+                      Created {new Date(request.createdAt).toLocaleDateString('en-US', { 
+                        year: 'numeric', 
+                        month: 'short', 
+                        day: 'numeric' 
+                      })}
+                    </span>
+                  </div>
+                  
+                  <div className="flex space-x-2">
+                    <Dialog open={editingRequest === request.id} onOpenChange={(open) => !open && setEditingRequest(null)}>
+                      <DialogTrigger asChild>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => handleEdit(request.id)}
+                          data-testid={`button-edit-${request.id}`}
                         >
-                          {request.type === 'client_request' ? 'Client Request' : 'Open Request'}
-                        </Badge>
-                        {showOpenStatus && (
-                          <Badge 
-                            className="text-xs bg-green-100 text-green-800"
-                          >
-                            {request.status}
-                          </Badge>
-                        )}
-                        <RequestStatusBadge requestId={request.id} />
-                      </div>
-                      <p className="text-sm text-muted">
-                        Created {new Date(request.createdAt).toLocaleDateString('en-US', { 
-                          year: 'numeric', 
-                          month: 'long', 
-                          day: 'numeric' 
-                        })}
-                      </p>
-                    </div>
-                    <div className="flex space-x-2">
-                      <Dialog open={editingRequest === request.id} onOpenChange={(open) => !open && setEditingRequest(null)}>
-                        <DialogTrigger asChild>
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => handleEdit(request.id)}
-                            data-testid={`button-edit-${request.id}`}
-                          >
-                            <Edit2 className="h-4 w-4" />
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                          <DialogHeader>
-                            <DialogTitle>Edit Request</DialogTitle>
-                          </DialogHeader>
-                          <Form {...form}>
-                            <form onSubmit={form.handleSubmit(onSubmitUpdate)} className="space-y-4">
-                              {/* Client Information */}
+                          <Edit2 className="h-4 w-4 mr-1" />
+                          Edit
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                        <DialogHeader>
+                          <DialogTitle>Edit Request</DialogTitle>
+                        </DialogHeader>
+                        <Form {...form}>
+                          <form onSubmit={form.handleSubmit(handleUpdate)} className="space-y-6">
+                            {/* Personal Information */}
+                            <div className="space-y-4">
+                              <h3 className="text-lg font-semibold">Personal Information</h3>
                               <div className="grid md:grid-cols-2 gap-4">
                                 <FormField
                                   control={form.control}
@@ -287,14 +277,14 @@ export default function MyRequests() {
                                     <FormItem>
                                       <FormLabel>Email</FormLabel>
                                       <FormControl>
-                                        <Input type="email" {...field} data-testid="input-edit-client-email" />
+                                        <Input {...field} data-testid="input-edit-client-email" />
                                       </FormControl>
                                       <FormMessage />
                                     </FormItem>
                                   )}
                                 />
                               </div>
-
+                              
                               <FormField
                                 control={form.control}
                                 name="clientPhone"
@@ -302,26 +292,64 @@ export default function MyRequests() {
                                   <FormItem>
                                     <FormLabel>Phone (Optional)</FormLabel>
                                     <FormControl>
-                                      <Input type="tel" {...field} data-testid="input-edit-client-phone" />
+                                      <Input placeholder="(555) 123-4567" {...field} data-testid="input-edit-client-phone" />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </div>
+
+                            {/* Property Information */}
+                            <div className="space-y-4">
+                              <h3 className="text-lg font-semibold">Property Information</h3>
+                              <FormField
+                                control={form.control}
+                                name="propertyAddress"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Property Address</FormLabel>
+                                    <FormControl>
+                                      <Input placeholder="123 Main St" {...field} data-testid="input-edit-property-address" />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                              
+                              <FormField
+                                control={form.control}
+                                name="cityZip"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>City, State ZIP</FormLabel>
+                                    <FormControl>
+                                      <Input placeholder="San Francisco, CA 94102" {...field} data-testid="input-edit-city-zip" />
                                     </FormControl>
                                     <FormMessage />
                                   </FormItem>
                                 )}
                               />
 
-                              {/* Property Information */}
-                              <div className="space-y-4">
-                                <h3 className="text-lg font-semibold text-secondary">Property Details</h3>
-                                
+                              <div className="grid md:grid-cols-2 gap-4">
                                 <FormField
                                   control={form.control}
-                                  name="propertyAddress"
+                                  name="propertyType"
                                   render={({ field }) => (
                                     <FormItem>
-                                      <FormLabel>Property Address</FormLabel>
-                                      <FormControl>
-                                        <Input {...field} data-testid="input-edit-property-address" />
-                                      </FormControl>
+                                      <FormLabel>Property Type</FormLabel>
+                                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                          <SelectTrigger data-testid="select-edit-property-type">
+                                            <SelectValue placeholder="Select property type" />
+                                          </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                          <SelectItem value="House">Single Family House</SelectItem>
+                                          <SelectItem value="Townhome">Townhome</SelectItem>
+                                          <SelectItem value="Condo">Condominium</SelectItem>
+                                        </SelectContent>
+                                      </Select>
                                       <FormMessage />
                                     </FormItem>
                                   )}
@@ -329,111 +357,76 @@ export default function MyRequests() {
 
                                 <FormField
                                   control={form.control}
-                                  name="cityZip"
+                                  name="sqft"
                                   render={({ field }) => (
                                     <FormItem>
-                                      <FormLabel>City, State ZIP</FormLabel>
+                                      <FormLabel>Square Feet (Optional)</FormLabel>
                                       <FormControl>
-                                        <Input {...field} data-testid="input-edit-city-zip" />
+                                        <Input 
+                                          type="number" 
+                                          placeholder="1200" 
+                                          {...field} 
+                                          value={field.value || ''} 
+                                          onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                                          data-testid="input-edit-sqft" 
+                                        />
                                       </FormControl>
                                       <FormMessage />
                                     </FormItem>
                                   )}
                                 />
-
-                                <div className="grid md:grid-cols-2 gap-4">
-                                  <FormField
-                                    control={form.control}
-                                    name="propertyType"
-                                    render={({ field }) => (
-                                      <FormItem>
-                                        <FormLabel>Property Type</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                          <FormControl>
-                                            <SelectTrigger data-testid="select-edit-property-type">
-                                              <SelectValue placeholder="Select property type" />
-                                            </SelectTrigger>
-                                          </FormControl>
-                                          <SelectContent>
-                                            <SelectItem value="House">Single Family House</SelectItem>
-                                            <SelectItem value="Townhome">Townhome</SelectItem>
-                                            <SelectItem value="Condo">Condominium</SelectItem>
-                                          </SelectContent>
-                                        </Select>
-                                        <FormMessage />
-                                      </FormItem>
-                                    )}
-                                  />
-
-                                  <FormField
-                                    control={form.control}
-                                    name="sqft"
-                                    render={({ field }) => (
-                                      <FormItem>
-                                        <FormLabel>Square Feet (Optional)</FormLabel>
-                                        <FormControl>
-                                          <Input 
-                                            type="number" 
-                                            {...field} 
-                                            value={field.value || ''} 
-                                            onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
-                                            data-testid="input-edit-sqft" 
-                                          />
-                                        </FormControl>
-                                        <FormMessage />
-                                      </FormItem>
-                                    )}
-                                  />
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-4">
-                                  <FormField
-                                    control={form.control}
-                                    name="beds"
-                                    render={({ field }) => (
-                                      <FormItem>
-                                        <FormLabel>Bedrooms</FormLabel>
-                                        <FormControl>
-                                          <Input 
-                                            type="number" 
-                                            min="0" 
-                                            {...field} 
-                                            onChange={(e) => field.onChange(parseInt(e.target.value))}
-                                            data-testid="input-edit-beds" 
-                                          />
-                                        </FormControl>
-                                        <FormMessage />
-                                      </FormItem>
-                                    )}
-                                  />
-
-                                  <FormField
-                                    control={form.control}
-                                    name="baths"
-                                    render={({ field }) => (
-                                      <FormItem>
-                                        <FormLabel>Bathrooms</FormLabel>
-                                        <FormControl>
-                                          <Input 
-                                            type="number" 
-                                            min="0" 
-                                            step="0.5" 
-                                            {...field} 
-                                            onChange={(e) => field.onChange(parseFloat(e.target.value))}
-                                            data-testid="input-edit-baths" 
-                                          />
-                                        </FormControl>
-                                        <FormMessage />
-                                      </FormItem>
-                                    )}
-                                  />
-                                </div>
                               </div>
 
-                              {/* Scheduling */}
-                              <div className="space-y-4">
-                                <h3 className="text-lg font-semibold text-secondary">Inspection Schedule</h3>
-                                
+                              <div className="grid md:grid-cols-2 gap-4">
+                                <FormField
+                                  control={form.control}
+                                  name="beds"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Bedrooms</FormLabel>
+                                      <FormControl>
+                                        <Input 
+                                          type="number" 
+                                          min="0" 
+                                          {...field} 
+                                          value={field.value} 
+                                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                                          data-testid="input-edit-beds" 
+                                        />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+
+                                <FormField
+                                  control={form.control}
+                                  name="baths"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Bathrooms</FormLabel>
+                                      <FormControl>
+                                        <Input 
+                                          type="number" 
+                                          min="0" 
+                                          step="0.5" 
+                                          {...field} 
+                                          value={field.value} 
+                                          onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                                          data-testid="input-edit-baths" 
+                                        />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                              </div>
+                            </div>
+
+                            {/* Schedule Information */}
+                            <div className="space-y-4">
+                              <h3 className="text-lg font-semibold">Schedule</h3>
+                              <div className="grid md:grid-cols-2 gap-4">
                                 <FormField
                                   control={form.control}
                                   name="preferredDate"
@@ -507,121 +500,60 @@ export default function MyRequests() {
                                 />
                               </div>
 
-                              <div className="flex justify-end space-x-2">
-                                <Button type="button" variant="outline" onClick={() => setEditingRequest(null)}>
+                              <div className="flex justify-end space-x-2 pt-4">
+                                <Button 
+                                  type="button" 
+                                  variant="outline" 
+                                  onClick={() => setEditingRequest(null)}
+                                  data-testid="button-cancel-edit"
+                                >
                                   Cancel
                                 </Button>
-                                <Button type="submit" data-testid="button-save-changes">
+                                <Button type="submit" data-testid="button-save-edit">
                                   Save Changes
                                 </Button>
                               </div>
-                            </form>
-                          </Form>
-                        </DialogContent>
-                      </Dialog>
+                            </div>
+                          </form>
+                        </Form>
+                      </DialogContent>
+                    </Dialog>
 
-                      <AlertDialog open={deleteDialogOpen === request.id} onOpenChange={(open) => !open && setDeleteDialogOpen(null)}>
-                        <AlertDialogTrigger asChild>
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            className="text-red-600 hover:text-red-700 border-red-200 hover:bg-red-50"
-                            onClick={() => setDeleteDialogOpen(request.id)}
-                            data-testid={`button-delete-${request.id}`}
+                    <AlertDialog open={deleteDialogOpen === request.id} onOpenChange={(open) => !open && setDeleteDialogOpen(null)}>
+                      <AlertDialogTrigger asChild>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => setDeleteDialogOpen(request.id)}
+                          data-testid={`button-delete-${request.id}`}
+                        >
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          Delete
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete your inspection request.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDelete(request.id)}
+                            className="bg-red-500 hover:bg-red-600"
+                            data-testid={`button-confirm-delete-${request.id}`}
                           >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Request</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Are you sure you want to delete this inspection request? This action cannot be undone.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => handleDelete(request.id)}
-                              className="bg-red-600 hover:bg-red-700"
-                              data-testid="button-confirm-delete"
-                            >
-                              Delete Request
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
+                            Delete Request
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
-                </CardHeader>
-                
-                <CardContent className="pt-0">
-                  <div className="grid md:grid-cols-2 gap-4 mb-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center text-sm text-muted">
-                        <Home className="w-4 h-4 mr-2" />
-                        <span>{request.property.type} • {request.property.beds}bd/{request.property.baths}ba</span>
-                        {request.property.sqft && <span> • {request.property.sqft} sqft</span>}
-                      </div>
-                      
-                      <div className="flex items-center text-sm text-muted">
-                        <Calendar className="w-4 h-4 mr-2" />
-                        <span>
-                          Preferred: {new Date(request.schedule.preferredDate).toLocaleDateString('en-US', { 
-                            month: 'short', 
-                            day: 'numeric', 
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })}
-                        </span>
-                      </div>
-
-                      {request.schedule.altDate && (
-                        <div className="flex items-center text-sm text-muted">
-                          <Clock className="w-4 h-4 mr-2" />
-                          <span>
-                            Alt: {new Date(request.schedule.altDate).toLocaleDateString('en-US', { 
-                              month: 'short', 
-                              day: 'numeric', 
-                              year: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-2">
-                      {request.budget && (
-                        <div className="flex items-center text-sm text-muted">
-                          <DollarSign className="w-4 h-4 mr-2" />
-                          <span>Budget: ${request.budget}</span>
-                        </div>
-                      )}
-
-                      {request.interestCount > 0 && (
-                        <div className="flex items-center text-sm text-muted">
-                          <Heart className="w-4 h-4 mr-2 fill-red-500 text-red-500" />
-                          <span>{request.interestCount} inspector{request.interestCount !== 1 ? 's' : ''} interested</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {request.notes && (
-                    <div className="border-t pt-3">
-                      <p className="text-sm">
-                        <span className="font-medium">Notes: </span>
-                        {request.notes}
-                      </p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            );
-            })}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
