@@ -127,7 +127,7 @@ export default function MyRequests() {
         client: {
           name: data.clientName,
           email: data.clientEmail,
-          phone: data.clientPhone
+          phone: data.clientPhone || ''
         },
         property: {
           address: data.propertyAddress,

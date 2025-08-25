@@ -172,11 +172,14 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
 
         <div className="flex justify-between items-center pt-3 border-t border-gray-100">
           <div className="flex space-x-2">
-            <Link href={`/requests/${request.id}`}>
-              <Button variant="outline" size="sm" data-testid={`button-view-details-${request.id}`}>
-                View Details
-              </Button>
-            </Link>
+            {/* View Details button only for inspectors */}
+            {user?.role === 'inspector' && (
+              <Link href={`/requests/${request.id}`}>
+                <Button variant="outline" size="sm" data-testid={`button-view-details-${request.id}`}>
+                  View Details
+                </Button>
+              </Link>
+            )}
           </div>
 
           {/* Inspector action buttons */}
