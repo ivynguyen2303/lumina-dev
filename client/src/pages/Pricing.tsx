@@ -18,6 +18,33 @@ export default function Pricing() {
           </p>
         </div>
 
+        {/* Value Bundles */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Shield className="mr-2 h-5 w-5" />
+              Value Bundles (SFR)
+              <Badge className="ml-2 bg-green-100 text-green-800">Popular</Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-3 gap-4">
+              <div className="bg-green-50 p-4 rounded-lg border-2 border-green-200">
+                <div className="text-sm text-gray-600 mb-1">General + Licensed Roof (C-39)</div>
+                <div className="text-2xl font-bold text-green-700">$990</div>
+              </div>
+              <div className="bg-green-50 p-4 rounded-lg border-2 border-green-200">
+                <div className="text-sm text-gray-600 mb-1">General + WDO/Termite (Branch 3 partner)</div>
+                <div className="text-2xl font-bold text-green-700">$945</div>
+              </div>
+              <div className="bg-green-50 p-4 rounded-lg border-2 border-green-200">
+                <div className="text-sm text-gray-600 mb-1">General + Roof + WDO (All-in-One Day)</div>
+                <div className="text-2xl font-bold text-green-700">$1,275</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Single-Family / Townhome */}
         <Card className="mb-8">
           <CardHeader>
@@ -43,33 +70,6 @@ export default function Pricing() {
               <div className="bg-gray-50 p-4 rounded-lg">
                 <div className="text-sm text-gray-600 mb-1">&gt;4,000 sq ft</div>
                 <div className="text-2xl font-bold text-gray-900">+$75 / 500 sq ft</div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Value Bundles */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Shield className="mr-2 h-5 w-5" />
-              Value Bundles (SFR)
-              <Badge className="ml-2 bg-green-100 text-green-800">Popular</Badge>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid md:grid-cols-3 gap-4">
-              <div className="bg-green-50 p-4 rounded-lg border-2 border-green-200">
-                <div className="text-sm text-gray-600 mb-1">General + Licensed Roof (C-39)</div>
-                <div className="text-2xl font-bold text-green-700">$990</div>
-              </div>
-              <div className="bg-green-50 p-4 rounded-lg border-2 border-green-200">
-                <div className="text-sm text-gray-600 mb-1">General + WDO/Termite (Branch 3 partner)</div>
-                <div className="text-2xl font-bold text-green-700">$945</div>
-              </div>
-              <div className="bg-green-50 p-4 rounded-lg border-2 border-green-200">
-                <div className="text-sm text-gray-600 mb-1">General + Roof + WDO (All-in-One Day)</div>
-                <div className="text-2xl font-bold text-green-700">$1,275</div>
               </div>
             </div>
           </CardContent>
