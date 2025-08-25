@@ -17,7 +17,7 @@ export default function RequestsList() {
 
   // Get fresh data from localStorage to ensure we see latest status changes
   const freshRequests = useMemo(() => {
-    const SHARED_REQUESTS_KEY = 'SHARED_REQUESTS_V2';
+    const SHARED_REQUESTS_KEY = 'inspect_now_shared_requests';
     const safeParse = (json: string | null, fallback: any) => {
       if (!json) return fallback;
       try { return JSON.parse(json); } catch { return fallback; }
