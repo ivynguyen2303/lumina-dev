@@ -150,7 +150,6 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                   <Heart className="w-4 h-4 mr-1 fill-current" />
                   <span data-testid={`text-request-interest-${request.id}`}>{request.interestCount || 0}</span>
                 </div>
-                <p className="text-xs text-muted mt-1">Inspector{(request.interestCount || 0) !== 1 ? 's' : ''} interested</p>
               </div>
             )}
             
