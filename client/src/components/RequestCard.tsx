@@ -147,7 +147,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
               <div className="text-right">
                 <div className="flex items-center text-sm text-accent font-medium">
                   <DollarSign className="w-4 h-4 mr-1" />
-                  <span data-testid={`text-request-budget-${request.id}`}>${request.budget}</span>
+                  <span data-testid={`text-request-budget-${request.id}`}>{request.budget}</span>
                 </div>
               </div>
             )}
@@ -217,7 +217,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                     />
                     <div>
                       <p className="text-sm font-medium text-gray-900">{inspector!.displayName}</p>
-                      <p className="text-xs text-gray-500">Starting at ${inspector!.basePrice}</p>
+                      <p className="text-xs text-gray-500">Licensed & Insured</p>
                     </div>
                   </div>
                   <div className="flex space-x-2">
