@@ -522,34 +522,12 @@ export default function InspectorProfile() {
           {/* Booking Sidebar */}
           <div className="lg:col-span-1">
             <div className="sticky top-8 space-y-6">
-              {/* Pricing Card */}
+              {/* Contact Card */}
               <Card className="bg-white rounded-xl shadow-lg">
                 <CardContent className="p-6">
                   <div className="text-center mb-6">
-                    <div className="text-3xl font-bold text-secondary mb-2" data-testid="text-base-price">
-                      ${inspector.basePrice}
-                    </div>
-                    <p className="text-muted">Starting price for standard home inspection</p>
-                  </div>
-                  
-                  <div className="space-y-3 mb-6 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted">Standard Home (up to 2,500 sq ft)</span>
-                      <span className="text-secondary font-medium" data-testid="text-standard-price">${inspector.basePrice}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted">Large Home (2,500+ sq ft)</span>
-                      <span className="text-secondary font-medium" data-testid="text-large-price">${inspector.basePrice + 125}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted">Condo/Townhouse</span>
-                      <span className="text-secondary font-medium" data-testid="text-condo-price">${inspector.basePrice - 75}</span>
-                    </div>
-                    <Separator className="my-3" />
-                    <div className="flex justify-between">
-                      <span className="text-muted">Additional services available</span>
-                      <span className="text-accent text-xs">View details</span>
-                    </div>
+                    <h3 className="text-xl font-semibold text-secondary mb-2">Contact Inspector</h3>
+                    <p className="text-muted">Get in touch for a personalized quote</p>
                   </div>
                   
                   <Button 

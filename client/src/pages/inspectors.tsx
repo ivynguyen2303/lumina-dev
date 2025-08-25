@@ -148,13 +148,6 @@ export default function Inspectors() {
                       {inspector.serviceAreas.join(", ")}
                     </span>
                   </div>
-                  <div className="flex items-center text-sm text-muted">
-                    <DollarSign className="w-4 h-4 mr-2" />
-                    <span>Starting at </span>
-                    <span className="font-semibold text-secondary ml-1" data-testid={`text-inspector-price-${inspector.email}`}>
-                      ${inspector.basePrice}
-                    </span>
-                  </div>
                   <div className="flex items-center text-sm text-accent">
                     <Calendar className="w-4 h-4 mr-2" />
                     <span data-testid={`text-inspector-availability-${inspector.email}`}>
