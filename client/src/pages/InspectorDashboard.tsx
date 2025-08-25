@@ -49,7 +49,7 @@ export default function InspectorDashboard() {
           <Card className="bg-white rounded-lg shadow hover:shadow-md transition-shadow">
             <CardContent className="p-6 text-center">
               <Calendar className="mx-auto h-8 w-8 text-blue-500 mb-3" />
-              <h3 className="font-semibold text-secondary mb-2">Client Requests</h3>
+              <h3 className="font-semibold text-secondary mb-2">Unresolved Client Requests</h3>
               <p className="text-2xl font-bold text-blue-500" data-testid="text-client-requests-count">
                 {clientRequests.length}
               </p>
