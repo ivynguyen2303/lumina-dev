@@ -78,7 +78,7 @@ export function Header() {
                         className="bg-primary hover:bg-blue-700 text-white px-3 py-2 rounded-lg font-medium transition-colors text-sm"
                         data-testid="link-view-requests"
                       >
-                        View Requests
+                        View Open Requests
                       </Link>
                       <Link 
                         href="/inspector" 

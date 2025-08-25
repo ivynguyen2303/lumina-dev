@@ -20,17 +20,8 @@ export default function RequestsList() {
     return requests
       .filter(req => req.status === 'open')
       .filter(req => {
-        // Show open requests to all inspectors, but HIDE client requests from non-target inspectors
-        if (req.type === 'open_request') {
-          return true; // All inspectors can see open requests
-        } else if (req.type === 'client_request') {
-          // Client requests should ONLY be visible to the targeted inspector
-          const isTargetedToMe = req.targetInspectorEmail && 
-                                inspectorProfile.email && 
-                                String(req.targetInspectorEmail) === String(inspectorProfile.email);
-          return isTargetedToMe;
-        }
-        return false; // Hide any other request types
+        // Only show open requests - client requests are handled in the dashboard
+        return req.type === 'open_request';
       })
       .filter(req => {
         if (cityFilter) {
