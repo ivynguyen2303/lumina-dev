@@ -207,7 +207,7 @@ export default function InspectorProfile() {
               <CardContent className="p-8">
                 <div className="flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-6">
                   <img 
-                    src={inspector.image || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&crop=face'} 
+                    src={inspector.image || new URL('@assets/istockphoto-1406683752-612x612_1756157201337.jpg', import.meta.url).href} 
                     alt={`${inspector.displayName} Profile Photo`} 
                     className="w-24 h-24 rounded-full object-cover"
                     data-testid="img-inspector-profile"

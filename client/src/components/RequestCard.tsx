@@ -278,7 +278,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center space-x-3">
                       <img 
-                        src={inspector!.image || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&crop=face'} 
+                        src={inspector!.image || new URL('@assets/istockphoto-1406683752-612x612_1756157201337.jpg', import.meta.url).href} 
                         alt={inspector!.displayName} 
                         className="w-12 h-12 rounded-full object-cover"
                       />
