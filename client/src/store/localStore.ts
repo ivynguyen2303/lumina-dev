@@ -427,8 +427,15 @@ export function useLocalStore() {
   };
 
   const getRequestById = (id: string) => store.requests.find(req => req.id === id);
-  const getMyInterests = () =>
-    store.requests.filter(req => req.interestedInspectorEmails?.includes(store.inspectorProfile.email));
+  const getMyInterests = () => {
+    const email = store.inspectorProfile?.email;
+    if (!email) return [];
+    
+    // Get fresh data from localStorage to ensure we have the latest inspector responses
+    const freshRequests = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+    
+    return freshRequests.filter(req => req.interestedInspectorEmails?.includes(email));
+  };
 
   const getConfirmedRequests = () => {
     const email = store.inspectorProfile?.email;
@@ -468,7 +475,11 @@ export function useLocalStore() {
   const getOpenRequestsForInspector = () => {
     const email = store.inspectorProfile?.email;
     if (!email) return [];
-    return store.requests.filter(req => {
+    
+    // Get fresh data from localStorage to ensure we have the latest inspector responses
+    const freshRequests = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+    
+    return freshRequests.filter(req => {
       if (req.status !== 'open') return false;
       if (req.type === 'open_request') {
         const response = req.inspectorResponses?.[email];
@@ -482,7 +493,11 @@ export function useLocalStore() {
   const getClientRequestsForInspector = () => {
     const email = store.inspectorProfile?.email;
     if (!email) return [];
-    return store.requests.filter(req => {
+    
+    // Get fresh data from localStorage to ensure we have the latest inspector responses
+    const freshRequests = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+    
+    return freshRequests.filter(req => {
       if (req.status !== 'open') return false;
       if (req.type === 'client_request' && req.targetInspectorEmail === email) {
         const response = req.inspectorResponses?.[email];
