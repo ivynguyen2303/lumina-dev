@@ -516,13 +516,24 @@ export function useLocalStore() {
     const request = freshRequests.find(req => req.id === requestId);
     if (!request) return 'unknown';
 
-    // Check if any inspector has denied or accepted this client's request
     const responses = request.inspectorResponses || {};
-    const hasBeenDenied = Object.values(responses).includes('denied');
     const hasBeenAccepted = Object.values(responses).includes('accepted');
 
     if (hasBeenAccepted) return 'accepted';
-    if (hasBeenDenied) return 'closed';
+
+    // For open_request type: Never show as declined/closed to clients since other inspectors can still take it
+    if (request.type === 'open_request') {
+      return 'open';
+    }
+
+    // For client_request type: Only show as declined if the specific targeted inspector has denied it
+    if (request.type === 'client_request' && request.targetInspectorEmail) {
+      const targetInspectorResponse = responses[request.targetInspectorEmail];
+      if (targetInspectorResponse === 'denied') {
+        return 'declined';
+      }
+    }
+
     return 'open';
   };
 

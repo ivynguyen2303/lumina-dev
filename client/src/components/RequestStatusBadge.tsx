@@ -30,11 +30,11 @@ export function RequestStatusBadge({ requestId }: Props) {
           text: 'Accepted',
           className: 'bg-green-100 text-green-800 border-green-300'
         };
-      case 'closed':
+      case 'declined':
         return {
           variant: 'outline' as const,
           icon: XCircle,
-          text: 'Closed Request',
+          text: 'Request Declined',
           className: 'bg-red-50 text-red-700 border-red-300'
         };
       default:
