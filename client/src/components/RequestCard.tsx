@@ -308,7 +308,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex space-x-2">
                       <Button 
                         size="sm" 
                         variant="outline" 
@@ -327,17 +327,21 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                       >
                         Decline
                       </Button>
-                      <Link href={`/inspectors/${encodeURIComponent(inspector!.email)}`}>
-                        <Button 
-                          variant="link" 
-                          size="sm" 
-                          className="text-xs text-blue-600 hover:text-blue-700 p-0 h-auto"
-                          data-testid={`link-view-profile-${email}`}
-                        >
-                          View Profile →
-                        </Button>
-                      </Link>
                     </div>
+                  </div>
+                  
+                  {/* View Profile Link */}
+                  <div className="mt-2 text-center">
+                    <Link href={`/inspectors/${encodeURIComponent(inspector!.email)}`}>
+                      <Button 
+                        variant="link" 
+                        size="sm" 
+                        className="text-xs text-blue-600 hover:text-blue-700 p-0 h-auto"
+                        data-testid={`link-view-profile-${email}`}
+                      >
+                        View Profile →
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               ))}
