@@ -11,25 +11,73 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStore } from '@/store/localStore';
 import { useAuth } from '@/auth/AuthProvider';
-import { FileText, MapPin, Calendar, Home } from 'lucide-react';
+import { FileText, MapPin, Calendar, Home, User, Briefcase, Shield, Key } from 'lucide-react';
 
 const requestSchema = z.object({
+  // Client Information
   clientName: z.string().min(1, 'Name is required'),
   clientEmail: z.string().email('Valid email is required'),
-  clientPhone: z.string().optional(),
+  clientPhone: z.string().min(1, 'Phone number is required'),
+  mailingAddress: z.string().min(1, 'Mailing address is required'),
+  preferredContact: z.enum(['phone', 'email', 'text'], {
+    required_error: 'Preferred contact method is required'
+  }),
+  
+  // Property Information
   propertyAddress: z.string().min(1, 'Property address is required'),
   cityZip: z.string().min(1, 'City and ZIP code are required'),
-  preferredDate: z.string().min(1, 'Preferred date is required'),
-  altDate: z.string().optional(),
-  propertyType: z.enum(['House', 'Townhome', 'Condo'], {
+  propertyType: z.enum(['single-family', 'condo', 'townhome', 'multi-unit', 'other'], {
     required_error: 'Property type is required'
   }),
+  propertyTypeOther: z.string().optional(),
+  multiUnitCount: z.number().optional(),
+  sqft: z.number().optional(),
+  yearBuilt: z.number().optional(),
+  occupancy: z.enum(['vacant', 'occupied'], {
+    required_error: 'Occupancy status is required'
+  }),
+  utilitiesOn: z.enum(['yes', 'no'], {
+    required_error: 'Utilities status is required'
+  }),
+  
+  // Transaction Details
+  clientRole: z.enum(['buyer', 'seller', 'realtor', 'other'], {
+    required_error: 'Client role is required'
+  }),
+  clientRoleOther: z.string().optional(),
+  realEstateAgent: z.string().optional(),
+  agentContact: z.string().optional(),
+  escrowDeadline: z.string().optional(),
+  contingencyEnds: z.string().optional(),
+  
+  // Services Requested
+  generalInspection: z.boolean().default(true),
+  termiteInspection: z.boolean().default(false),
+  sewerScope: z.boolean().default(false),
+  roofInspection: z.boolean().default(false),
+  poolInspection: z.boolean().default(false),
+  moldTesting: z.boolean().default(false),
+  radonTesting: z.boolean().default(false),
+  thermalImaging: z.boolean().default(false),
+  otherServices: z.string().optional(),
+  
+  // Access & Logistics
+  accessInstructions: z.string().optional(),
+  petsOnProperty: z.enum(['yes', 'no'], {
+    required_error: 'Pet information is required'
+  }),
+  petDetails: z.string().optional(),
+  specialInstructions: z.string().optional(),
+  
+  // Legacy fields for compatibility
+  preferredDate: z.string().min(1, 'Preferred date is required'),
+  altDate: z.string().optional(),
   beds: z.number().min(0, 'Beds must be 0 or greater'),
   baths: z.number().min(0, 'Baths must be 0 or greater'),
-  sqft: z.number().optional(),
   notes: z.string().optional(),
   budget: z.number().optional()
 });
@@ -45,16 +93,56 @@ export default function PostRequest() {
   const form = useForm<RequestFormData>({
     resolver: zodResolver(requestSchema),
     defaultValues: {
-      clientName: user?.name || '',
-      clientEmail: user?.email || '',
-      clientPhone: '',
-      propertyAddress: '',
-      cityZip: '',
-      preferredDate: '',
-      altDate: '',
-      beds: 0,
-      baths: 0,
-      notes: ''
+      // Client Information - with autofill for testing
+      clientName: user?.name || 'John Doe',
+      clientEmail: user?.email || 'john.doe@example.com',
+      clientPhone: '(555) 123-4567',
+      mailingAddress: '456 Oak Street, San Francisco, CA 94102',
+      preferredContact: 'email',
+      
+      // Property Information - with autofill for testing
+      propertyAddress: '123 Main Street',
+      cityZip: 'San Francisco, CA 94101',
+      propertyType: 'single-family',
+      propertyTypeOther: '',
+      multiUnitCount: undefined,
+      sqft: 1850,
+      yearBuilt: 1985,
+      occupancy: 'vacant',
+      utilitiesOn: 'yes',
+      
+      // Transaction Details - with autofill for testing
+      clientRole: 'buyer',
+      clientRoleOther: '',
+      realEstateAgent: 'Sarah Johnson, ABC Realty',
+      agentContact: 'sarah@abcrealty.com, (555) 987-6543',
+      escrowDeadline: '2025-09-15',
+      contingencyEnds: '2025-09-10',
+      
+      // Services - with realistic defaults
+      generalInspection: true,
+      termiteInspection: false,
+      sewerScope: false,
+      roofInspection: false,
+      poolInspection: false,
+      moldTesting: false,
+      radonTesting: false,
+      thermalImaging: false,
+      otherServices: '',
+      
+      // Access & Logistics - with autofill for testing
+      accessInstructions: 'Lockbox code: 5678 (on front door)',
+      petsOnProperty: 'no',
+      petDetails: '',
+      specialInstructions: 'Please check electrical panel in basement and HVAC system in attic.',
+      
+      // Legacy fields
+      preferredDate: '2025-09-05',
+      altDate: '2025-09-06',
+      beds: 3,
+      baths: 2,
+      notes: '',
+      budget: 450
     }
   });
 
@@ -93,7 +181,27 @@ export default function PostRequest() {
           altDate: data.altDate
         },
         budget: data.budget,
-        notes: data.notes || ''
+        notes: `${data.notes || ''}
+
+COMPREHENSIVE DETAILS:
+Client Role: ${data.clientRole}
+Services: ${[
+          data.generalInspection && 'General Inspection',
+          data.termiteInspection && 'Termite/WDO',
+          data.sewerScope && 'Sewer Scope',
+          data.roofInspection && 'Roof Inspection',
+          data.poolInspection && 'Pool/Spa',
+          data.moldTesting && 'Mold Testing',
+          data.radonTesting && 'Radon Testing',
+          data.thermalImaging && 'Thermal Imaging',
+          data.otherServices && `Other: ${data.otherServices}`
+        ].filter(Boolean).join(', ')}
+Property Year: ${data.yearBuilt || 'Unknown'}
+Occupancy: ${data.occupancy}
+Utilities: ${data.utilitiesOn}
+Agent: ${data.realEstateAgent || 'None'}
+Access: ${data.accessInstructions || 'TBD'}
+Special Instructions: ${data.specialInstructions || 'None'}`
       });
 
       console.log('📝 [POST REQUEST] Request created with ID:', requestId);
@@ -146,17 +254,20 @@ export default function PostRequest() {
           </CardHeader>
           <CardContent>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                {/* Contact Information */}
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                {/* 1. CLIENT INFORMATION */}
                 <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-secondary">Contact Information</h3>
+                  <h3 className="text-lg font-semibold text-secondary flex items-center">
+                    <User className="mr-2 h-5 w-5" />
+                    1. Client Information
+                  </h3>
                   <div className="grid md:grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
                       name="clientName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Full Name *</FormLabel>
+                          <FormLabel>Full Name(s) *</FormLabel>
                           <FormControl>
                             <Input placeholder="Your full name" {...field} data-testid="input-client-name" />
                           </FormControl>
@@ -166,12 +277,12 @@ export default function PostRequest() {
                     />
                     <FormField
                       control={form.control}
-                      name="clientEmail"
+                      name="clientPhone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Email Address * (from your account)</FormLabel>
+                          <FormLabel>Phone Number *</FormLabel>
                           <FormControl>
-                            <Input type="email" placeholder="your@email.com" {...field} data-testid="input-client-email" readOnly className="bg-gray-50" />
+                            <Input placeholder="(555) 123-4567" {...field} data-testid="input-client-phone" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -180,24 +291,59 @@ export default function PostRequest() {
                   </div>
                   <FormField
                     control={form.control}
-                    name="clientPhone"
+                    name="clientEmail"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Phone Number (optional)</FormLabel>
+                        <FormLabel>Email Address *</FormLabel>
                         <FormControl>
-                          <Input placeholder="(555) 123-4567" {...field} data-testid="input-client-phone" />
+                          <Input type="email" placeholder="your@email.com" {...field} data-testid="input-client-email" />
                         </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="mailingAddress"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Mailing Address *</FormLabel>
+                        <FormControl>
+                          <Input placeholder="456 Oak Street, San Francisco, CA 94102" {...field} data-testid="input-mailing-address" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="preferredContact"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Preferred Contact Method *</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger data-testid="select-preferred-contact">
+                              <SelectValue placeholder="Select preferred method" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="phone">Phone</SelectItem>
+                            <SelectItem value="email">Email</SelectItem>
+                            <SelectItem value="text">Text</SelectItem>
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
                 </div>
 
-                {/* Property Information */}
+                {/* 2. PROPERTY INFORMATION */}
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold text-secondary flex items-center">
                     <Home className="mr-2 h-5 w-5" />
-                    Property Information
+                    2. Property Information
                   </h3>
                   <FormField
                     control={form.control}
@@ -217,15 +363,16 @@ export default function PostRequest() {
                     name="cityZip"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>City, ZIP Code *</FormLabel>
+                        <FormLabel>City / State / ZIP *</FormLabel>
                         <FormControl>
-                          <Input placeholder="Irvine, 92617" {...field} data-testid="input-city-zip" />
+                          <Input placeholder="San Francisco, CA 94101" {...field} data-testid="input-city-zip" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  <div className="grid md:grid-cols-3 gap-4">
+                  
+                  <div className="grid md:grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
                       name="propertyType"
@@ -239,15 +386,548 @@ export default function PostRequest() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="House">House</SelectItem>
-                              <SelectItem value="Townhome">Townhome</SelectItem>
-                              <SelectItem value="Condo">Condo</SelectItem>
+                              <SelectItem value="single-family">Single Family</SelectItem>
+                              <SelectItem value="condo">Condo</SelectItem>
+                              <SelectItem value="townhome">Townhome</SelectItem>
+                              <SelectItem value="multi-unit">Multi-Unit</SelectItem>
+                              <SelectItem value="other">Other</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
+                    {form.watch('propertyType') === 'multi-unit' && (
+                      <FormField
+                        control={form.control}
+                        name="multiUnitCount"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Number of Units</FormLabel>
+                            <FormControl>
+                              <Input 
+                                type="number" 
+                                min="2" 
+                                placeholder="e.g., 4"
+                                {...field} 
+                                onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                                data-testid="input-multi-unit-count"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                    {form.watch('propertyType') === 'other' && (
+                      <FormField
+                        control={form.control}
+                        name="propertyTypeOther"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Specify Other Type</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Describe property type" {...field} data-testid="input-property-type-other" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                  </div>
+
+                  <div className="grid md:grid-cols-4 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="sqft"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Approx. Square Footage</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              min="0" 
+                              placeholder="e.g., 1850"
+                              {...field} 
+                              onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                              data-testid="input-sqft"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="yearBuilt"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Year Built</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              min="1800" 
+                              max="2025" 
+                              placeholder="e.g., 1985"
+                              {...field} 
+                              onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                              data-testid="input-year-built"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="occupancy"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Occupancy *</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-occupancy">
+                                <SelectValue placeholder="Select" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="vacant">Vacant</SelectItem>
+                              <SelectItem value="occupied">Occupied</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="utilitiesOn"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Utilities On *</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-utilities">
+                                <SelectValue placeholder="Select" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="yes">Yes</SelectItem>
+                              <SelectItem value="no">No</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+
+                {/* 3. TRANSACTION DETAILS */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-secondary flex items-center">
+                    <Briefcase className="mr-2 h-5 w-5" />
+                    3. Transaction Details
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="clientRole"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Client Role *</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-client-role">
+                                <SelectValue placeholder="Select your role" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="buyer">Buyer</SelectItem>
+                              <SelectItem value="seller">Seller</SelectItem>
+                              <SelectItem value="realtor">Realtor</SelectItem>
+                              <SelectItem value="other">Other</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    {form.watch('clientRole') === 'other' && (
+                      <FormField
+                        control={form.control}
+                        name="clientRoleOther"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Specify Other Role</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Describe your role" {...field} data-testid="input-client-role-other" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                  </div>
+                  
+                  <FormField
+                    control={form.control}
+                    name="realEstateAgent"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Real Estate Agent (if applicable)</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Sarah Johnson, ABC Realty" {...field} data-testid="input-real-estate-agent" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="agentContact"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Agent Phone/Email</FormLabel>
+                        <FormControl>
+                          <Input placeholder="sarah@abcrealty.com, (555) 987-6543" {...field} data-testid="input-agent-contact" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="escrowDeadline"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Escrow/Closing Deadline</FormLabel>
+                          <FormControl>
+                            <Input type="date" {...field} data-testid="input-escrow-deadline" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="contingencyEnds"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Inspection Contingency Period Ends</FormLabel>
+                          <FormControl>
+                            <Input type="date" {...field} data-testid="input-contingency-ends" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+
+                {/* 4. SERVICES REQUESTED */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-secondary flex items-center">
+                    <Shield className="mr-2 h-5 w-5" />
+                    4. Services Requested (Check all that apply)
+                  </h3>
+                  
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="space-y-3">
+                      <FormField
+                        control={form.control}
+                        name="generalInspection"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                data-testid="checkbox-general-inspection"
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel className="font-medium">General Home Inspection (per InterNACHI/ASHI SOP)</FormLabel>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="termiteInspection"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                data-testid="checkbox-termite-inspection"
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel className="font-medium">Termite/WDO Inspection</FormLabel>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="sewerScope"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                data-testid="checkbox-sewer-scope"
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel className="font-medium">Sewer Scope</FormLabel>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="roofInspection"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                data-testid="checkbox-roof-inspection"
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel className="font-medium">Roof Inspection</FormLabel>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <FormField
+                        control={form.control}
+                        name="poolInspection"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                data-testid="checkbox-pool-inspection"
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel className="font-medium">Pool/Spa Inspection</FormLabel>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="moldTesting"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                data-testid="checkbox-mold-testing"
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel className="font-medium">Mold Testing</FormLabel>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="radonTesting"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                data-testid="checkbox-radon-testing"
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel className="font-medium">Radon Testing</FormLabel>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="thermalImaging"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                data-testid="checkbox-thermal-imaging"
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel className="font-medium">Infrared Thermal Imaging</FormLabel>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+                  
+                  <FormField
+                    control={form.control}
+                    name="otherServices"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Other Services</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Specify other services needed..." {...field} data-testid="input-other-services" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {/* 5. ACCESS & LOGISTICS */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-secondary flex items-center">
+                    <Key className="mr-2 h-5 w-5" />
+                    5. Access & Logistics
+                  </h3>
+                  
+                  <FormField
+                    control={form.control}
+                    name="accessInstructions"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Lockbox Code / Access Instructions</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Lockbox code: 5678 (on front door), Contact tenant at (555) 123-4567, etc..."
+                            className="min-h-[80px]"
+                            {...field} 
+                            data-testid="textarea-access-instructions"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="petsOnProperty"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Pets on Property? *</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-pets">
+                                <SelectValue placeholder="Select" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="yes">Yes</SelectItem>
+                              <SelectItem value="no">No</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    {form.watch('petsOnProperty') === 'yes' && (
+                      <FormField
+                        control={form.control}
+                        name="petDetails"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Pet Details</FormLabel>
+                            <FormControl>
+                              <Input placeholder="2 dogs (friendly), 1 cat (stays upstairs)" {...field} data-testid="input-pet-details" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="specialInstructions"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Special Instructions / Areas of Concern</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Please check electrical panel in basement, HVAC system in attic, water damage in guest bathroom..."
+                            className="min-h-[100px]"
+                            {...field} 
+                            data-testid="textarea-special-instructions"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {/* SCHEDULING - keeping for compatibility */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-secondary flex items-center">
+                    <Calendar className="mr-2 h-5 w-5" />
+                    Preferred Inspection Dates
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="preferredDate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Preferred Date *</FormLabel>
+                          <FormControl>
+                            <Input type="date" {...field} data-testid="input-preferred-date" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="altDate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Alternative Date (optional)</FormLabel>
+                          <FormControl>
+                            <Input type="date" {...field} data-testid="input-alt-date" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid md:grid-cols-3 gap-4">
                     <FormField
                       control={form.control}
                       name="beds"
@@ -287,57 +967,21 @@ export default function PostRequest() {
                         </FormItem>
                       )}
                     />
-                  </div>
-                  <FormField
-                    control={form.control}
-                    name="sqft"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Square Footage (optional)</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="number" 
-                            min="0" 
-                            placeholder="e.g., 1650"
-                            {...field} 
-                            onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
-                            data-testid="input-sqft"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                {/* Scheduling */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-secondary flex items-center">
-                    <Calendar className="mr-2 h-5 w-5" />
-                    Preferred Dates
-                  </h3>
-                  <div className="grid md:grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
-                      name="preferredDate"
+                      name="budget"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Preferred Date *</FormLabel>
+                          <FormLabel>Budget (optional)</FormLabel>
                           <FormControl>
-                            <Input type="date" {...field} data-testid="input-preferred-date" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="altDate"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Alternative Date (optional)</FormLabel>
-                          <FormControl>
-                            <Input type="date" {...field} data-testid="input-alt-date" />
+                            <Input 
+                              type="number" 
+                              min="0" 
+                              placeholder="e.g., 450"
+                              {...field} 
+                              onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                              data-testid="input-budget"
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -346,39 +990,18 @@ export default function PostRequest() {
                   </div>
                 </div>
 
-                {/* Additional Details */}
+                {/* Additional Notes */}
                 <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-secondary">Additional Details</h3>
-                  <FormField
-                    control={form.control}
-                    name="budget"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Budget (optional)</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="number" 
-                            min="0" 
-                            placeholder="e.g., 400"
-                            {...field} 
-                            onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
-                            data-testid="input-budget"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
                   <FormField
                     control={form.control}
                     name="notes"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Special Notes or Requirements (optional)</FormLabel>
+                        <FormLabel>Additional Notes or Requirements (optional)</FormLabel>
                         <FormControl>
                           <Textarea 
-                            placeholder="Any specific concerns, requirements, or timeline details..."
-                            className="min-h-[100px]"
+                            placeholder="Any other specific concerns, requirements, or timeline details..."
+                            className="min-h-[80px]"
                             {...field} 
                             data-testid="textarea-notes"
                           />
@@ -391,10 +1014,10 @@ export default function PostRequest() {
 
                 <Button 
                   type="submit" 
-                  className="w-full bg-primary hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg text-lg"
+                  className="w-full bg-primary hover:bg-blue-700 text-white font-semibold py-4 px-6 rounded-lg text-lg"
                   data-testid="button-submit-request"
                 >
-                  Post Inspection Request
+                  Post Comprehensive Inspection Request
                 </Button>
               </form>
             </Form>

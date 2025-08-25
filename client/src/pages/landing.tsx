@@ -164,7 +164,7 @@ export default function Landing() {
             <div className="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border-2 border-blue-200 shadow-lg transform hover:scale-105 transition-transform" data-testid="certification-internachi">
               <div className="mb-4">
                 <img 
-                  src={new URL("../../../attached_assets/image_1756078247906.png", import.meta.url).href}
+                  src={new URL("../../../attached_assets/cert3.png", import.meta.url).href}
                   alt="InterNACHI Certified Professional Inspector"
                   className="h-24 w-24 mx-auto object-contain"
                 />
@@ -182,7 +182,7 @@ export default function Landing() {
             <div className="text-center p-6 bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl border-2 border-yellow-200 shadow-lg transform hover:scale-105 transition-transform" data-testid="certification-ashi">
               <div className="mb-4">
                 <img 
-                  src={new URL("../../../attached_assets/image_1756078240640.png", import.meta.url).href}
+                  src={new URL("../../../attached_assets/cert1.png", import.meta.url).href}
                   alt="ASHI American Society of Home Inspectors"
                   className="h-24 w-24 mx-auto object-contain"
                 />
@@ -200,7 +200,7 @@ export default function Landing() {
             <div className="text-center p-6 bg-gray-50 rounded-xl border border-gray-200 hover:shadow-md transition-shadow" data-testid="certification-spcb">
               <div className="mb-4">
                 <img 
-                  src={new URL("../../../attached_assets/image_1756078245185.png", import.meta.url).href}
+                  src={new URL("../../../attached_assets/cert2.png", import.meta.url).href}
                   alt="SPCB Structural Pest Control Board"
                   className="h-24 w-24 mx-auto object-contain"
                 />
