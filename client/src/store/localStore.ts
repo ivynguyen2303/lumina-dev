@@ -4,7 +4,7 @@ import { getSession, findUserById } from '@/auth/storage';
 export interface Request {
   id: string;
   createdAt: string;
-  status: 'open' | 'matched' | 'closed' | 'completed';
+  status: 'open' | 'matched' | 'closed';
   type: 'client_request' | 'open_request';
   targetInspectorEmail?: string;
   client: { name: string; email: string; phone: string };
@@ -92,7 +92,7 @@ function normalizeRequest(raw: any): Request {
   const type: Request['type'] =
     raw?.type === 'client_request' || raw?.type === 'open_request' ? raw.type : 'open_request';
   const status: Request['status'] =
-    raw?.status === 'open' || raw?.status === 'matched' || raw?.status === 'closed' || raw?.status === 'completed' ? raw.status : 'open';
+    raw?.status === 'open' || raw?.status === 'matched' || raw?.status === 'closed' ? raw.status : 'open';
   const propType: Request['property']['type'] =
     raw?.property?.type === 'House' || raw?.property?.type === 'Townhome' || raw?.property?.type === 'Condo'
       ? raw.property.type
@@ -448,10 +448,8 @@ export function useLocalStore() {
       const response = req.inspectorResponses?.[email];
       const isAccepted = response === 'accepted';
 
-      // Hide completed requests from inspector dashboard - they should disappear after completion
-      if (req.status === 'completed') return false;
 
-      // Show accepted requests that are matched - they're confirmed but not yet completed
+      // Show accepted requests regardless of status - they're confirmed!
       return isAccepted;
     });
 
@@ -701,33 +699,6 @@ export function useLocalStore() {
     // (optional) free timeslot logic could persist profiles here if you modify availability
   };
 
-  const completeRequest = (requestId: string, inspectorEmail: string) => {
-    if (!inspectorEmail) return;
-    try {
-      const current = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
-
-      const updatedRequests: Request[] = current.map(req => {
-        if (req.id !== requestId) return req;
-
-        // Only allow completion if request is matched and inspector is confirmed
-        if (req.status !== 'matched' || !req.inspectorResponses?.[inspectorEmail] || req.inspectorResponses[inspectorEmail] !== 'accepted') {
-          return req;
-        }
-
-        return { 
-          ...req, 
-          status: 'completed' as const
-        };
-      });
-      
-      localStorage.setItem(SHARED_REQUESTS_KEY, JSON.stringify(updatedRequests));
-      setStore(prev => ({ ...prev, requests: updatedRequests }));
-      broadcast();
-    } catch (error) {
-      console.error('completeRequest failed:', error);
-    }
-  };
-
   const debugLocalStorage = () => {
     console.log('🔍 [DEBUG STORAGE] Keys:', Object.keys(localStorage));
     console.log('🔍 Requests:', localStorage.getItem(SHARED_REQUESTS_KEY));
@@ -761,7 +732,6 @@ export function useLocalStore() {
     createOpenRequest,
     getClientRequests,
     updateRequest,
-    deleteRequest,
-    completeRequest
+    deleteRequest
   };
 }

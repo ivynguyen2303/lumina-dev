@@ -2,30 +2,26 @@ import React, { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useLocalStore } from '@/store/localStore';
-import { X, Heart, Check, CheckCircle } from 'lucide-react';
+import { X, Heart, Check } from 'lucide-react';
 
 interface Props {
   requestId: string;
 }
 
 export function InspectorActionButtons({ requestId }: Props) {
-  const { inspectorProfile, requests, setInspectorResponse, completeRequest } = useLocalStore();
+  const { inspectorProfile, requests, setInspectorResponse } = useLocalStore();
 
-  const { currentResponse, disabled, request, bothPartiesConfirmed } = useMemo(() => {
+  const { currentResponse, disabled, request } = useMemo(() => {
     const request = requests.find(x => x.id === requestId);
-    if (!request) return { currentResponse: null, disabled: true, request: null, bothPartiesConfirmed: false };
+    if (!request) return { currentResponse: null, disabled: true, request: null };
     
     const email = inspectorProfile?.email ?? '';
     const response = request.inspectorResponses?.[email] || null;
     
-    // Both parties confirmed: request is matched AND inspector is accepted
-    const bothConfirmed = request.status === 'matched' && response === 'accepted';
-    
     return {
       currentResponse: response,
       disabled: !email,
-      request,
-      bothPartiesConfirmed: bothConfirmed
+      request
     };
   }, [inspectorProfile?.email, requestId, requests]);
 
@@ -38,8 +34,8 @@ export function InspectorActionButtons({ requestId }: Props) {
       return;
     }
     
-    // Don't allow other changes to accepted requests (they should use Complete Request button)
-    if (currentResponse === 'accepted') {
+    // Don't allow other changes to accepted requests (but still allow decline)
+    if (currentResponse === 'accepted' && response !== 'denied') {
       return;
     }
     
@@ -56,46 +52,7 @@ export function InspectorActionButtons({ requestId }: Props) {
     handleResponse('denied');
   };
 
-  const handleComplete = () => {
-    completeRequest(requestId, inspectorProfile.email);
-  };
-
   if (disabled) return null;
-
-  // If both parties confirmed, show Complete Request button instead of heart/check
-  if (bothPartiesConfirmed) {
-    return (
-      <div className="flex space-x-2" data-testid={`inspector-actions-${requestId}`}>
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button
-              variant="default"
-              size="sm"
-              className="bg-green-600 hover:bg-green-700 text-white px-4"
-              data-testid={`button-complete-${requestId}`}
-            >
-              <CheckCircle className="h-4 w-4 mr-2" />
-              Complete Request
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Complete this inspection?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Are you sure you want to mark this inspection as completed? This action cannot be undone and the request will disappear from your dashboard.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleComplete} className="bg-green-600 hover:bg-green-700">
-                Yes, complete inspection
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </div>
-    );
-  }
 
   return (
     <div className="flex space-x-2" data-testid={`inspector-actions-${requestId}`}>

@@ -24,7 +24,7 @@ export interface UserRecord {
 export interface Request {
   id: string;
   createdAt: string;
-  status: 'open' | 'matched' | 'closed' | 'completed';
+  status: 'open' | 'matched' | 'closed';
   type: 'client_request' | 'open_request';
   targetInspectorEmail?: string; // for client_request
   client: {
@@ -190,7 +190,7 @@ function normalizeRequest(raw: any): Request {
     raw?.type === 'client_request' || raw?.type === 'open_request' ? raw.type : 'open_request';
 
   const status: Request['status'] =
-    raw?.status === 'open' || raw?.status === 'matched' || raw?.status === 'closed' || raw?.status === 'completed' ? raw.status : 'open';
+    raw?.status === 'open' || raw?.status === 'matched' || raw?.status === 'closed' ? raw.status : 'open';
 
   const propType: Request['property']['type'] =
     raw?.property?.type === 'House' || raw?.property?.type === 'Townhome' || raw?.property?.type === 'Condo'
