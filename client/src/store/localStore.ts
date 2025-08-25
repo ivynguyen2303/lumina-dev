@@ -408,13 +408,15 @@ export function useLocalStore() {
       const response = req.inspectorResponses?.[email];
       const isAccepted = response === 'accepted';
 
-      console.log('🔍 [CONFIRMED REQUESTS] Checking request (fresh data):', {
+      console.log('🔍 [CONFIRMED REQUESTS] DETAILED CHECK:', {
         id: req.id,
         status: req.status,
-        response,
-        isAccepted,
+        inspectorEmail: email,
         inspectorResponses: req.inspectorResponses,
-        email
+        hasResponses: !!req.inspectorResponses,
+        responseForThisInspector: response,
+        isAccepted,
+        allResponseKeys: req.inspectorResponses ? Object.keys(req.inspectorResponses) : 'no responses'
       });
 
       // Show accepted requests regardless of status - they're confirmed!
