@@ -46,6 +46,14 @@ export default function RequestsList() {
         return req.type === 'open_request';
       })
       .filter(req => {
+        // Hide requests that the current inspector has denied, accepted, or made offers on
+        if (inspectorProfile?.email) {
+          const response = req.inspectorResponses?.[inspectorProfile.email];
+          return response !== 'denied' && response !== 'accepted' && response !== 'pending_offer';
+        }
+        return true;
+      })
+      .filter(req => {
         if (cityFilter) {
           return req.property.cityZip.toLowerCase().includes(cityFilter.toLowerCase());
         }
