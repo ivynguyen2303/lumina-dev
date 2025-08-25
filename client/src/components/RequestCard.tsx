@@ -44,21 +44,11 @@ export function RequestCard({ request }: RequestCardProps) {
         return { email, inspector };
       })
       .filter(offer => offer.inspector);
-      
-    // Debug log only when offers exist
-    if (offers.length > 0) {
-      console.log('🟠 PENDING OFFERS FOUND for request', request.id, ':', offers.map(o => o.inspector?.displayName));
-    }
     
     return offers;
   };
 
   const pendingOffers = getPendingOffersForRequest();
-  
-  // Debug log client vs inspector view
-  if (user?.role === 'client' && pendingOffers.length > 0) {
-    console.log('👤 CLIENT should see offers for request', request.id);
-  }
 
   return (
     <Card className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow" data-testid={`card-request-${request.id}`}>
