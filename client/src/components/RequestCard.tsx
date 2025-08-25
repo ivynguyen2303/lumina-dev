@@ -143,15 +143,6 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
               </>
             )}
             
-            {/* Inspector Interest Count for Clients */}
-            {showControls && user?.role === 'client' && (
-              <div className="text-right">
-                <div className="flex items-center text-sm text-red-500 font-medium">
-                  <Heart className="w-4 h-4 mr-1 fill-current" />
-                  <span data-testid={`text-request-interest-${request.id}`}>{request.interestCount || 0}</span>
-                </div>
-              </div>
-            )}
             
             {request.budget && (
               <div className="text-right">
@@ -204,8 +195,18 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
             )}
           </div>
 
-          {/* Inspector action buttons */}
-          {user?.role === 'inspector' && <InspectorActionButtons requestId={request.id} />}
+          <div className="flex items-center space-x-3">
+            {/* Inspector Interest Count for Clients */}
+            {showControls && user?.role === 'client' && (
+              <div className="flex items-center text-sm text-red-500 font-medium">
+                <Heart className="w-4 h-4 mr-1 fill-current" />
+                <span data-testid={`text-request-interest-${request.id}`}>{request.interestCount || 0}</span>
+              </div>
+            )}
+            
+            {/* Inspector action buttons */}
+            {user?.role === 'inspector' && <InspectorActionButtons requestId={request.id} />}
+          </div>
         </div>
 
         {/* Show pending offers for clients */}
