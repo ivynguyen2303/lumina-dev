@@ -95,8 +95,11 @@ export default function Landing() {
                     data-testid="button-post-request-cta"
                   >
                     <FileText className="mr-2 h-5 w-5" />
-                    Post Your Inspection Request
+                    Post Open Request Instead
                   </Button>
+                  <p className="text-sm text-muted text-center mt-3">
+                    This will show your request to all inspectors so they can come to you
+                  </p>
                 </div>
               </div>
             </div>
