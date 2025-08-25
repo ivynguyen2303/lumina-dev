@@ -41,7 +41,7 @@ type UpdateRequestData = z.infer<typeof updateRequestSchema>;
 
 export default function MyRequests() {
   const { user } = useAuth();
-  const { getClientRequests, updateRequest, deleteRequest } = useLocalStore();
+  const { getClientRequests, updateRequest, deleteRequest, getRequestStatus } = useLocalStore();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [editingRequest, setEditingRequest] = useState<string | null>(null);
@@ -209,7 +209,11 @@ export default function MyRequests() {
           </Card>
         ) : (
           <div className="space-y-6">
-            {myRequests.map((request) => (
+            {myRequests.map((request) => {
+              const requestStatus = getRequestStatus(request.id, user.email);
+              const showOpenStatus = requestStatus === 'open';
+              
+              return (
               <Card key={request.id} className="bg-white rounded-xl shadow-lg" data-testid={`card-my-request-${request.id}`}>
                 <CardHeader>
                   <div className="flex justify-between items-start">
@@ -225,15 +229,13 @@ export default function MyRequests() {
                         >
                           {request.type === 'client_request' ? 'Client Request' : 'Open Request'}
                         </Badge>
-                        <Badge 
-                          className={`text-xs ${
-                            request.status === 'open' 
-                              ? 'bg-green-100 text-green-800' 
-                              : 'bg-gray-100 text-gray-600'
-                          }`}
-                        >
-                          {request.status}
-                        </Badge>
+                        {showOpenStatus && (
+                          <Badge 
+                            className="text-xs bg-green-100 text-green-800"
+                          >
+                            {request.status}
+                          </Badge>
+                        )}
                         <RequestStatusBadge requestId={request.id} />
                       </div>
                       <p className="text-sm text-muted">
@@ -618,7 +620,8 @@ export default function MyRequests() {
                   )}
                 </CardContent>
               </Card>
-            ))}
+            );
+            })}
           </div>
         )}
       </div>
