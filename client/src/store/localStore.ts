@@ -295,12 +295,19 @@ export function useLocalStore() {
   const setInspectorResponse = (requestId: string, inspectorEmail: string, response: 'denied' | 'interested' | 'accepted') => {
     if (!inspectorEmail) return;
     try {
+      console.log('🔄 [INSPECTOR RESPONSE] Setting response:', { requestId, inspectorEmail, response });
       const current = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
+      const targetRequest = current.find(req => req.id === requestId);
+      console.log('🔄 [INSPECTOR RESPONSE] Target request found:', !!targetRequest);
+      console.log('🔄 [INSPECTOR RESPONSE] Current responses:', targetRequest?.inspectorResponses);
+      
       const updatedRequests: Request[] = current.map(req => {
         if (req.id !== requestId) return req;
         
         const responses = req.inspectorResponses || {};
         responses[inspectorEmail] = response;
+        
+        console.log('🔄 [INSPECTOR RESPONSE] Updated responses:', responses);
         
         // Also update interested emails for backward compatibility
         const interestedSet = new Set(req.interestedInspectorEmails);
@@ -320,6 +327,7 @@ export function useLocalStore() {
       });
       localStorage.setItem(SHARED_REQUESTS_KEY, JSON.stringify(updatedRequests));
       setStore(prev => ({ ...prev, requests: updatedRequests }));
+      console.log('🔄 [INSPECTOR RESPONSE] Store updated, new requests count:', updatedRequests.length);
       broadcast();
     } catch (error) {
       console.error('setInspectorResponse failed:', error);
@@ -391,9 +399,25 @@ export function useLocalStore() {
   const getConfirmedRequests = () => {
     const email = store.inspectorProfile?.email;
     if (!email) return [];
-    return store.requests.filter(req => 
-      req.status === 'open' && req.inspectorResponses?.[email] === 'accepted'
-    );
+    const confirmed = store.requests.filter(req => {
+      const isOpen = req.status === 'open';
+      const response = req.inspectorResponses?.[email];
+      const isAccepted = response === 'accepted';
+      
+      console.log('🔍 [CONFIRMED REQUESTS] Checking request:', {
+        id: req.id,
+        isOpen,
+        response,
+        isAccepted,
+        inspectorResponses: req.inspectorResponses,
+        email
+      });
+      
+      return isOpen && isAccepted;
+    });
+    
+    console.log('🔍 [CONFIRMED REQUESTS] Found confirmed requests:', confirmed.length);
+    return confirmed;
   };
 
   const getOpenRequestsForInspector = () => {

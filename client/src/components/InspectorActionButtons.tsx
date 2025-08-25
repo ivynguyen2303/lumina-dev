@@ -24,8 +24,10 @@ export function InspectorActionButtons({ requestId }: Props) {
   }, [inspectorProfile?.email, requestId, requests]);
 
   const handleResponse = (response: 'denied' | 'interested' | 'accepted') => {
+    console.log('🔘 [BUTTON CLICK] Response clicked:', { response, requestId, disabled, email: inspectorProfile?.email });
     if (disabled) return;
     setInspectorResponse(requestId, inspectorProfile.email, response);
+    console.log('🔘 [BUTTON CLICK] setInspectorResponse called');
   };
 
   if (disabled) return null;
