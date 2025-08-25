@@ -26,15 +26,6 @@ export function Header() {
           <nav className="flex items-center space-x-6">
             {/* Public Navigation Links */}
             <div className="hidden md:flex space-x-6">
-              {(!user || user.role === "client") && (
-                <Link 
-                  href="/inspectors"
-                  className="text-gray-700 hover:text-primary transition-colors font-medium"
-                  data-testid="link-find-inspectors-public"
-                >
-                  Find Inspectors
-                </Link>
-              )}
               <Link 
                 href="/pricing"
                 className="text-gray-700 hover:text-primary transition-colors font-medium"
@@ -49,6 +40,15 @@ export function Header() {
               >
                 Blog
               </Link>
+              {(!user || user.role === "client") && (
+                <Link 
+                  href="/inspectors"
+                  className="text-gray-700 hover:text-primary transition-colors font-medium"
+                  data-testid="link-find-inspectors-public"
+                >
+                  Find Inspectors
+                </Link>
+              )}
             </div>
 
             {!user ? (
