@@ -146,8 +146,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
             {request.budget && (
               <div className="text-right">
                 <div className="flex items-center text-sm text-accent font-medium">
-                  <DollarSign className="w-4 h-4 mr-1" />
-                  <span data-testid={`text-request-budget-${request.id}`}>{request.budget}</span>
+                  <span data-testid={`text-request-budget-${request.id}`}>${request.budget}</span>
                 </div>
               </div>
             )}
