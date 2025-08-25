@@ -7,6 +7,7 @@ import { RequestStatusBadge } from '@/components/RequestStatusBadge';
 import { Request, useLocalStore } from '@/store/localStore';
 import { useAuth } from '@/auth/AuthProvider';
 import { Calendar, Home, DollarSign, User, Edit2, Trash2, Heart, CheckCircle, Mail, Phone, Star, MapPin, Briefcase } from 'lucide-react';
+import defaultInspectorImage from '@assets/istockphoto-1406683752-612x612_1756157201337.jpg';
 
 interface RequestCardProps {
   request: Request;
@@ -278,7 +279,7 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center space-x-3">
                       <img 
-                        src={inspector!.image || new URL('@assets/istockphoto-1406683752-612x612_1756157201337.jpg', import.meta.url).href} 
+                        src={inspector!.image || defaultInspectorImage} 
                         alt={inspector!.displayName} 
                         className="w-12 h-12 rounded-full object-cover"
                       />
