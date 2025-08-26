@@ -95,33 +95,33 @@ export default function PostRequest() {
   const form = useForm<RequestFormData>({
     resolver: zodResolver(requestSchema),
     defaultValues: {
-      // Client Information - with autofill for testing
-      clientName: user?.name || 'John Doe',
-      clientEmail: user?.email || 'john.doe@example.com',
-      clientPhone: '(555) 123-4567',
-      mailingAddress: '456 Oak Street, San Francisco, CA 94102',
+      // Client Information
+      clientName: user?.name || '',
+      clientEmail: user?.email || '',
+      clientPhone: '',
+      mailingAddress: '',
       preferredContact: 'email',
       
-      // Property Information - with autofill for testing
-      propertyAddress: '123 Main Street',
-      cityZip: 'San Francisco, CA 94101',
+      // Property Information
+      propertyAddress: '',
+      cityZip: '',
       propertyType: 'single-family',
       propertyTypeOther: '',
       multiUnitCount: undefined,
-      sqft: 1850,
-      yearBuilt: 1985,
+      sqft: undefined,
+      yearBuilt: undefined,
       occupancy: 'vacant',
       utilitiesOn: 'yes',
       
-      // Transaction Details - with autofill for testing
+      // Transaction Details
       clientRole: 'buyer',
       clientRoleOther: '',
-      realEstateAgent: 'Sarah Johnson, ABC Realty',
-      agentContact: 'sarah@abcrealty.com, (555) 987-6543',
-      escrowDeadline: '2025-09-15',
-      contingencyEnds: '2025-09-10',
+      realEstateAgent: '',
+      agentContact: '',
+      escrowDeadline: '',
+      contingencyEnds: '',
       
-      // Services - with realistic defaults
+      // Services
       generalInspection: true,
       termiteInspection: false,
       sewerScope: false,
@@ -132,19 +132,19 @@ export default function PostRequest() {
       thermalImaging: false,
       otherServices: '',
       
-      // Access & Logistics - with autofill for testing
-      accessInstructions: 'Lockbox code: 5678 (on front door)',
+      // Access & Logistics
+      accessInstructions: '',
       petsOnProperty: 'no',
       petDetails: '',
-      specialInstructions: 'Please check electrical panel in basement and HVAC system in attic.',
+      specialInstructions: '',
       
       // Legacy fields
-      preferredDate: '2025-09-05',
-      altDate: '2025-09-06',
-      beds: 3,
-      baths: 2,
+      preferredDate: '',
+      altDate: '',
+      beds: 0,
+      baths: 0,
       notes: '',
-      budget: 450
+      budget: undefined
     }
   });
 
