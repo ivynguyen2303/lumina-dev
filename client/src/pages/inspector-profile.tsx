@@ -218,16 +218,18 @@ export default function InspectorProfile() {
 
     try {
       const requestId = createBookingFromTimeSlot(selectedTimeSlot, decodeURIComponent(params.id || ''), {
-        name: data.name,
-        email: data.email,
-        phone: data.phone,
-        address: data.address,
+        name: data.clientName,
+        email: data.clientEmail,
+        phone: data.clientPhone,
+        address: data.propertyAddress,
         cityZip: data.cityZip,
-        propertyType: data.propertyType,
-        beds: parseInt(data.beds),
-        baths: parseInt(data.baths),
-        sqft: data.sqft ? parseInt(data.sqft) : undefined,
-        notes: data.notes
+        propertyType: data.propertyType === 'single-family' ? 'House' : 
+                     data.propertyType === 'townhome' ? 'Townhome' :
+                     data.propertyType === 'condo' ? 'Condo' : 'House' as 'House' | 'Townhome' | 'Condo',
+        beds: data.beds,
+        baths: data.baths,
+        sqft: data.sqft,
+        notes: data.notes || ''
       });
 
       toast({
