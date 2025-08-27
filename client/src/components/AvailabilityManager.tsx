@@ -219,6 +219,21 @@ export function AvailabilityManager() {
     });
   };
 
+  const updateTimeSlot = (slotId: string, updates: Partial<{ date: string; startTime: string; endTime: string; available: boolean; duration?: string }>) => {
+    const updatedTimeSlots = timeSlots.map(slot => 
+      slot.id === slotId ? { ...slot, ...updates } : slot
+    );
+    
+    updateInspectorProfile({
+      availability: {
+        ...inspectorProfile.availability,
+        nextAvailable: inspectorProfile.availability?.nextAvailable || 'This week',
+        responseTime: inspectorProfile.availability?.responseTime || 'Within 4 hours',
+        timeSlots: updatedTimeSlots
+      }
+    });
+  };
+
   const toggleSlotAvailability = (slotId: string) => {
     const updatedTimeSlots = timeSlots.map(slot => 
       slot.id === slotId ? { ...slot, available: !slot.available } : slot
@@ -659,6 +674,7 @@ export function AvailabilityManager() {
               timeSlots={timeSlots}
               onSlotToggle={toggleSlotAvailability}
               onSlotDelete={removeTimeSlot}
+              onSlotUpdate={updateTimeSlot}
               isInspector={true}
               className="border-0 shadow-none p-0"
             />

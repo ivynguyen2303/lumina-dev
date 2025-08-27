@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock } from 'lucide-react';
 import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, addDays, addWeeks, addMonths, subDays, subWeeks, subMonths, isSameDay, isSameMonth, isToday } from 'date-fns';
+import { TimeSlotEditDialog } from './TimeSlotEditDialog';
 
 interface TimeSlot {
   id: string;
@@ -20,6 +21,7 @@ interface AvailabilityCalendarProps {
   onSlotSelect?: (slotId: string) => void;
   onSlotToggle?: (slotId: string) => void;
   onSlotDelete?: (slotId: string) => void;
+  onSlotUpdate?: (slotId: string, updates: Partial<TimeSlot>) => void;
   isInspector?: boolean;
   className?: string;
 }
@@ -31,11 +33,14 @@ export function AvailabilityCalendar({
   onSlotSelect, 
   onSlotToggle, 
   onSlotDelete,
+  onSlotUpdate,
   isInspector = false,
   className = '' 
 }: AvailabilityCalendarProps) {
   const [viewType, setViewType] = useState<ViewType>('weekly');
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
+  const [showEditDialog, setShowEditDialog] = useState(false);
 
   const convertTo12Hour = (time: string) => {
     const [hour, minute] = time.split(':');
@@ -72,6 +77,14 @@ export function AvailabilityCalendar({
   const getSlotsForDate = (date: Date) => {
     const dateStr = format(date, 'yyyy-MM-dd');
     return timeSlots.filter(slot => slot.date === dateStr);
+  };
+
+  const handleSlotUpdate = (slotId: string, updates: Partial<TimeSlot>) => {
+    onSlotUpdate?.(slotId, updates);
+  };
+
+  const handleSlotDelete = (slotId: string) => {
+    onSlotDelete?.(slotId);
   };
 
   const navigatePrevious = () => {
@@ -168,20 +181,23 @@ export function AvailabilityCalendar({
                     <Button
                       variant="outline"
                       size="sm"
+                      onClick={() => {
+                        setSelectedSlot(slot);
+                        setShowEditDialog(true);
+                      }}
+                      className="hover:bg-blue-50"
+                      data-testid={`button-edit-${slot.id}`}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => onSlotToggle?.(slot.id)}
                       className={`${slot.available ? 'hover:bg-orange-50' : 'hover:bg-green-50'}`}
                       data-testid={`button-toggle-${slot.id}`}
                     >
                       {slot.available ? 'Mark Unavailable' : 'Mark Available'}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => onSlotDelete?.(slot.id)}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                      data-testid={`button-delete-${slot.id}`}
-                    >
-                      Delete
                     </Button>
                   </>
                 ) : (
@@ -233,7 +249,8 @@ export function AvailabilityCalendar({
                     }`}
                     onClick={() => {
                       if (isInspector) {
-                        onSlotToggle?.(slot.id);
+                        setSelectedSlot(slot);
+                        setShowEditDialog(true);
                       } else if (slot.available) {
                         onSlotSelect?.(slot.id);
                       }
@@ -316,7 +333,8 @@ export function AvailabilityCalendar({
                           setCurrentDate(day);
                           setViewType('daily');
                           if (isInspector) {
-                            onSlotToggle?.(slot.id);
+                            setSelectedSlot(slot);
+                            setShowEditDialog(true);
                           } else if (slot.available) {
                             onSlotSelect?.(slot.id);
                           }
@@ -409,6 +427,16 @@ export function AvailabilityCalendar({
         {viewType === 'weekly' && renderWeekView()}
         {viewType === 'monthly' && renderMonthView()}
       </CardContent>
+      
+      {isInspector && (
+        <TimeSlotEditDialog
+          open={showEditDialog}
+          onOpenChange={setShowEditDialog}
+          timeSlot={selectedSlot}
+          onUpdate={handleSlotUpdate}
+          onDelete={handleSlotDelete}
+        />
+      )}
     </Card>
   );
 }
