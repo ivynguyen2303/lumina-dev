@@ -36,6 +36,7 @@ import {
   Calculator
 } from "lucide-react";
 import { useLocalStore, type InspectorProfile } from "@/store/localStore";
+import { AvailabilityCalendar } from '@/components/AvailabilityCalendar';
 
 
 const bookingSchema = z.object({
@@ -309,10 +310,13 @@ export default function InspectorProfile() {
               <CardContent className="p-8">
                 <div className="flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-6">
                   <img 
-                    src={inspector.image || "/attached_assets/istockphoto-1406683752-612x612_1756157201337.jpg"} 
+                    src={inspector.image || "/attached_assets/image_1756253709508.png"} 
                     alt={`${inspector.displayName} Profile Photo`} 
-                    className="w-24 h-24 rounded-full object-cover"
+                    className="w-24 h-24 rounded-full object-cover border-4 border-gray-200 bg-gray-100"
                     data-testid="img-inspector-profile"
+                    onError={(e) => {
+                      e.currentTarget.src = "/attached_assets/image_1756253709508.png";
+                    }}
                   />
                   <div className="flex-1">
                     <h1 className="text-3xl font-bold text-secondary mb-2" data-testid="text-inspector-name">
@@ -395,37 +399,14 @@ export default function InspectorProfile() {
                   </div>
                 </div>
 
-                {/* Time Slots */}
+                {/* Time Slots Calendar */}
                 {inspector.availability?.timeSlots && inspector.availability.timeSlots.length > 0 ? (
                   <div className="mt-6">
-                    <h3 className="text-lg font-medium text-secondary mb-4">Available Time Slots</h3>
-                    <div className="grid gap-3">
-                      {inspector.availability.timeSlots
-                        .filter(slot => slot.available)
-                        .slice(0, 6)
-                        .map((timeSlot) => (
-                        <div
-                          key={timeSlot.id}
-                          className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:border-primary hover:bg-blue-50 transition-colors"
-                        >
-                          <div className="flex items-center">
-                            <Calendar className="h-4 w-4 text-muted mr-3" />
-                            <div>
-                              <div className="font-medium text-secondary">{timeSlot.date}</div>
-                              <div className="text-sm text-muted">{timeSlot.startTime} - {timeSlot.endTime}</div>
-                            </div>
-                          </div>
-                          <Button
-                            size="sm"
-                            onClick={() => handleTimeSlotSelect(timeSlot.id)}
-                            className="bg-primary hover:bg-blue-700 text-white"
-                            data-testid={`button-book-${timeSlot.id}`}
-                          >
-                            Request this time
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
+                    <AvailabilityCalendar
+                      timeSlots={inspector.availability.timeSlots.filter(slot => slot.available)}
+                      onSlotSelect={handleTimeSlotSelect}
+                      isInspector={false}
+                    />
                   </div>
                 ) : (
                   <div className="mt-6 p-4 bg-gray-50 rounded-lg">
