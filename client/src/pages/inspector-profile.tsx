@@ -218,6 +218,12 @@ export default function InspectorProfile() {
   const onSubmitBooking = async (data: BookingFormData) => {
     if (!selectedTimeSlot || !params?.id) return;
 
+    console.log('🎯 [BOOKING] Starting time slot booking with:', {
+      selectedTimeSlot,
+      inspectorId: decodeURIComponent(params.id || ''),
+      clientData: data.clientName
+    });
+
     try {
       const requestId = createBookingFromTimeSlot(selectedTimeSlot, decodeURIComponent(params.id || ''), {
         name: data.clientName,
@@ -234,9 +240,11 @@ export default function InspectorProfile() {
         notes: data.notes || ''
       });
 
+      console.log('🎯 [BOOKING] Successfully created time slot booking with ID:', requestId);
+
       toast({
         title: "Booking Requested!",
-        description: "Your inspection request has been sent to the inspector.",
+        description: "Your inspection request has been sent directly to the inspector for this specific time slot.",
       });
 
       setDialogOpen(false);
@@ -247,6 +255,7 @@ export default function InspectorProfile() {
       const updatedInspector = getInspectorProfileByEmail(decodeURIComponent(params.id || ''));
       setInspector(updatedInspector || null);
     } catch (error) {
+      console.error('🎯 [BOOKING] Error creating time slot booking:', error);
       toast({
         title: "Booking Failed",
         description: error instanceof Error ? error.message : "Failed to create booking",

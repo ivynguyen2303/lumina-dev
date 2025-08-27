@@ -30,15 +30,15 @@ export default function Pricing() {
           <CardContent>
             <div className="grid md:grid-cols-3 gap-4">
               <div className="bg-green-50 p-4 rounded-lg border-2 border-green-200">
-                <div className="text-sm text-gray-600 mb-1">General + Licensed Roof (C-39)</div>
+                <div className="text-sm text-gray-600 mb-1">General + Roof </div>
                 <div className="text-2xl font-bold text-green-700">$990</div>
               </div>
               <div className="bg-green-50 p-4 rounded-lg border-2 border-green-200">
-                <div className="text-sm text-gray-600 mb-1">General + WDO/Termite (Branch 3 partner)</div>
+                <div className="text-sm text-gray-600 mb-1">General + Termite </div>
                 <div className="text-2xl font-bold text-green-700">$945</div>
               </div>
               <div className="bg-green-50 p-4 rounded-lg border-2 border-green-200">
-                <div className="text-sm text-gray-600 mb-1">General + Roof + WDO (All-in-One Day)</div>
+                <div className="text-sm text-gray-600 mb-1">General + Roof + Termite </div>
                 <div className="text-2xl font-bold text-green-700">$1,275</div>
               </div>
             </div>
@@ -121,7 +121,7 @@ export default function Pricing() {
         <div className="grid md:grid-cols-2 gap-6 mb-8">
           <Card>
             <CardHeader>
-              <CardTitle>Licensed Roof (C-39 partner)</CardTitle>
+              <CardTitle>Roof </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
@@ -139,7 +139,7 @@ export default function Pricing() {
 
           <Card>
             <CardHeader>
-              <CardTitle>WDO / Termite (Branch 3 partner)</CardTitle>
+              <CardTitle>Termite </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">

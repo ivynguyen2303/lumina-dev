@@ -548,8 +548,14 @@ export function useLocalStore() {
       beds: number; baths: number; sqft?: number; notes?: string;
     }
   ) => {
+    console.log('🎯 [TIME SLOT BOOKING] Function called with:', { timeSlotId, inspectorId, clientName: clientData.name });
+    
     const inspector = getInspectorProfileByEmail(inspectorId);
     const timeSlot = inspector?.availability?.timeSlots?.find((slot: any) => slot.id === timeSlotId);
+    
+    console.log('🎯 [TIME SLOT BOOKING] Inspector found:', !!inspector);
+    console.log('🎯 [TIME SLOT BOOKING] Time slot found:', !!timeSlot);
+    
     if (!inspector || !timeSlot) throw new Error('Inspector or time slot not found');
 
     const newRequest: Request = {
@@ -570,6 +576,8 @@ export function useLocalStore() {
       interestCount: 0,
       interestedInspectorEmails: []
     };
+
+    console.log('🎯 [TIME SLOT BOOKING] Creating request with type:', newRequest.type, 'and targetInspectorEmail:', newRequest.targetInspectorEmail);
 
     try {
       const existing = safeParse<any[]>(localStorage.getItem(SHARED_REQUESTS_KEY), []).map(normalizeRequest);
