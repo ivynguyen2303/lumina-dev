@@ -170,27 +170,27 @@ export default function Pricing() {
           </CardHeader>
           <CardContent>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div className="flex justify-between p-3 bg-gray-50 rounded">
+              <div className="flex justify-between p-3">
                 <span>Radon (48-hr CRM)</span>
                 <span className="font-bold">$205</span>
               </div>
-              <div className="flex justify-between p-3 bg-gray-50 rounded">
+              <div className="flex justify-between p-3">
                 <span>Sewer scope</span>
                 <span className="font-bold">$275–$350</span>
               </div>
-              <div className="flex justify-between p-3 bg-gray-50 rounded">
+              <div className="flex justify-between p-3">
                 <span>Mold air sampling</span>
                 <span className="font-bold">$249</span>
               </div>
-              <div className="flex justify-between p-3 bg-gray-50 rounded">
+              <div className="flex justify-between p-3">
                 <span>Asbestos sampling</span>
                 <span className="font-bold">$225</span>
               </div>
-              <div className="flex justify-between p-3 bg-gray-50 rounded">
+              <div className="flex justify-between p-3">
                 <span>Lead testing (screen)</span>
                 <span className="font-bold">$125</span>
               </div>
-              <div className="flex justify-between p-3 bg-gray-50 rounded">
+              <div className="flex justify-between p-3">
                 <span>Pool / Spa check</span>
                 <span className="font-bold">$195</span>
               </div>
