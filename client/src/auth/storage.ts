@@ -18,7 +18,14 @@ export interface UserRecord {
   email: string;
   name?: string;
   role: Role;
-  passwordHash?: string; // simple demo; don’t use for production
+  passwordHash: string; // simple demo; don't use for production
+  phone?: string;
+  createdAt: string;
+}
+
+export interface Session {
+  userId: string;
+  createdAt: string;
 }
 
 export interface Request {
@@ -108,21 +115,6 @@ export async function hashPassword(plain: string): Promise<string> {
  * Session / Users (PUBLIC API)
  * ========================= */
 
-// --- add near the other exports in client/src/auth/storage.ts ---
-
-// Back-compat wrapper so existing code that calls `deleteUser(...)` keeps working.
-// Accepts either a userId or an email. If it contains '@', we treat it as an email.
-export function deleteUser(identifier: string): boolean {
-  if (identifier.includes('@')) {
-    return deleteUserByEmailSafe(identifier);
-  }
-  return deleteUserByIdSafe(identifier);
-}
-
-// Optional convenience aliases if you prefer these names elsewhere:
-export { deleteUserByIdSafe as deleteUserById };
-export { deleteUserByEmailSafe as deleteUserByEmail };
-
 export function getUsers(): UserRecord[] {
   return safeParse<UserRecord[]>(localStorage.getItem(USERS_KEY), []);
 }
@@ -136,7 +128,12 @@ export function addUser(user: Omit<UserRecord, 'id'> & { id?: string }): UserRec
   const users = getUsers();
   const exists = users.some(u => u.email.toLowerCase() === user.email.toLowerCase());
   if (exists) throw new Error('Email already exists');
-  const record: UserRecord = { id: user.id ?? generateUserId(), ...user };
+  const record: UserRecord = { 
+    ...user,
+    id: user.id ?? generateUserId(), 
+    createdAt: user.createdAt ?? new Date().toISOString(),
+    passwordHash: user.passwordHash ?? ''
+  };
   users.push(record);
   saveUsers(users);
   return record;
@@ -159,12 +156,16 @@ export function findUserByEmail(email: string): UserRecord | undefined {
   return getUsers().find(u => u.email.toLowerCase() === e);
 }
 
-export function getSession(): { userId: string } | null {
-  return safeParse<{ userId: string } | null>(localStorage.getItem(SESSION_KEY), null);
+export function getSession(): Session | null {
+  return safeParse<Session | null>(localStorage.getItem(SESSION_KEY), null);
 }
 
-export function setSession(userId: string) {
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ userId }));
+export function setSession(sessionData: Session | null) {
+  if (sessionData === null) {
+    localStorage.removeItem(SESSION_KEY);
+  } else {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+  }
   broadcast();
 }
 
@@ -173,12 +174,39 @@ export function clearSession() {
   broadcast();
 }
 
+// Back-compat wrapper so existing code that calls `deleteUser(...)` keeps working.
+// Accepts either a userId or an email. If it contains '@', we treat it as an email.
+export function deleteUser(identifier: string): boolean {
+  if (identifier.includes('@')) {
+    return deleteUserByEmailSafe(identifier);
+  }
+  return deleteUserByIdSafe(identifier);
+}
+
+// Optional convenience aliases if you prefer these names elsewhere:
+export { deleteUserByIdSafe as deleteUserById };
+export { deleteUserByEmailSafe as deleteUserByEmail };
+
 /* Optional: seed demo accounts */
 export function initializeDemoAccounts() {
   const users = getUsers();
   if (users.length) return;
-  const demoInspector: UserRecord = { id: generateUserId(), email: 'inspector_demo@example.com', name: 'Demo Inspector', role: 'inspector' };
-  const demoClient: UserRecord = { id: generateUserId(), email: 'client_demo@example.com', name: 'Demo Client', role: 'client' };
+  const demoInspector: UserRecord = { 
+    id: generateUserId(), 
+    email: 'inspector_demo@example.com', 
+    name: 'Demo Inspector', 
+    role: 'inspector',
+    passwordHash: btoa('password123'),
+    createdAt: new Date().toISOString()
+  };
+  const demoClient: UserRecord = { 
+    id: generateUserId(), 
+    email: 'client_demo@example.com', 
+    name: 'Demo Client', 
+    role: 'client',
+    passwordHash: btoa('password123'),
+    createdAt: new Date().toISOString()
+  };
   saveUsers([demoInspector, demoClient]);
 }
 
@@ -238,7 +266,7 @@ function normalizeRequest(raw: any): Request {
 /**
  * Delete a user by ID without wiping other users or shared data.
  * - Removes user from USERS_KEY
- * - Clears session if they’re the current user
+ * - Clears session if they're the current user
  * - Cascades into shared requests/profiles, using strict typing
  */
 export function deleteUserByIdSafe(userId: string): boolean {
@@ -311,5 +339,11 @@ function cascadeDeleteForEmail(email: string, role: Role) {
     localStorage.setItem(SHARED_PROFILES_KEY, JSON.stringify(nextProfiles));
   }
 
+  broadcast();
+}
+
+// Add the missing clearAllUsers export that was referenced in AuthProvider
+export function clearAllUsers() {
+  localStorage.removeItem(USERS_KEY);
   broadcast();
 }
