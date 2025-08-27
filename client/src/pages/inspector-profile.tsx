@@ -193,7 +193,12 @@ export default function InspectorProfile() {
   }, [match, params?.id, getInspectorProfileByEmail]);
 
   const handleTimeSlotSelect = (timeSlotId: string) => {
+    console.log('🎯 [SLOT SELECT] User clicked on time slot:', timeSlotId);
+    console.log('🎯 [SLOT SELECT] Current user:', { email: user?.email, role: user?.role });
+    console.log('🎯 [SLOT SELECT] Inspector ID from params:', params?.id);
+    
     if (!user) {
+      console.log('🎯 [SLOT SELECT] No user found, showing login required');
       toast({
         title: "Login Required",
         description: "Please log in to book an inspection",
@@ -203,6 +208,7 @@ export default function InspectorProfile() {
     }
     
     if (user.role !== 'client') {
+      console.log('🎯 [SLOT SELECT] User is not a client, role:', user.role);
       toast({
         title: "Client Account Required",
         description: "Only client accounts can book inspections",
@@ -211,6 +217,7 @@ export default function InspectorProfile() {
       return;
     }
 
+    console.log('🎯 [SLOT SELECT] Setting selected time slot and opening dialog');
     setSelectedTimeSlot(timeSlotId);
     setDialogOpen(true);
   };
@@ -473,7 +480,11 @@ export default function InspectorProfile() {
                       )}
                     </DialogHeader>
                     <Form {...form}>
-                      <form onSubmit={form.handleSubmit(onSubmitBooking)} className="space-y-8">
+                      <form onSubmit={(e) => {
+                        console.log('🎯 [FORM] Form submit event triggered');
+                        console.log('🎯 [FORM] Event details:', e);
+                        return form.handleSubmit(onSubmitBooking)(e);
+                      }} className="space-y-8">
                         
                         {/* Client Information Section */}
                         <div className="space-y-4">
@@ -948,6 +959,12 @@ export default function InspectorProfile() {
                           <Button
                             type="submit"
                             className="bg-primary hover:bg-blue-700"
+                            onClick={() => {
+                              console.log('🎯 [FORM SUBMIT] Request Inspection button clicked');
+                              console.log('🎯 [FORM SUBMIT] Selected time slot:', selectedTimeSlot);
+                              console.log('🎯 [FORM SUBMIT] Dialog open:', dialogOpen);
+                              console.log('🎯 [FORM SUBMIT] Form values:', form.getValues());
+                            }}
                           >
                             Request Inspection
                           </Button>
