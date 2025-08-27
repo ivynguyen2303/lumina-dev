@@ -1001,6 +1001,11 @@ export default function InspectorProfile() {
                   <Button 
                     className="w-full bg-primary hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors mb-3"
                     data-testid="button-request-booking"
+                    onClick={() => {
+                      if (inspector?.email) {
+                        window.location.href = `mailto:${inspector.email}?subject=Home Inspection Request&body=Hi ${inspector.displayName || inspector.name},%0D%0A%0D%0AI would like to schedule a home inspection. Please let me know your availability.%0D%0A%0D%0AThank you!`;
+                      }
+                    }}
                   >
                     <ExternalLink className="mr-2 h-4 w-4" />
                     Contact Inspector
