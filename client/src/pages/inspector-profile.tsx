@@ -411,8 +411,29 @@ export default function InspectorProfile() {
                           <div className="flex items-center">
                             <Calendar className="h-4 w-4 text-muted mr-3" />
                             <div>
-                              <div className="font-medium text-secondary">{timeSlot.date}</div>
-                              <div className="text-sm text-muted">{timeSlot.startTime} - {timeSlot.endTime}</div>
+                              <div className="font-medium text-secondary">
+                                {new Date(timeSlot.date).toLocaleDateString('en-US', { 
+                                  weekday: 'short', 
+                                  month: 'short', 
+                                  day: 'numeric' 
+                                })}
+                              </div>
+                              <div className="text-sm text-muted flex items-center">
+                                {(() => {
+                                  const convertTo12Hour = (time: string) => {
+                                    const [hour, minute] = time.split(':');
+                                    const hourNum = parseInt(hour);
+                                    if (hourNum === 0) return '12:00 AM';
+                                    if (hourNum < 12) return `${hourNum}:${minute} AM`;
+                                    if (hourNum === 12) return '12:00 PM';
+                                    return `${hourNum - 12}:${minute} PM`;
+                                  };
+                                  return `${convertTo12Hour(timeSlot.startTime)} - ${convertTo12Hour(timeSlot.endTime)}`;
+                                })()}
+                                {(timeSlot as any).duration === '3 hours' && (
+                                  <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded font-medium">3hr Block</span>
+                                )}
+                              </div>
                             </div>
                           </div>
                           <Button

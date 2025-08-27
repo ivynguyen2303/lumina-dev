@@ -50,6 +50,7 @@ export interface InspectorProfile {
       startTime: string;
       endTime: string;
       available: boolean;
+      duration?: string;
     }>;
   };
   contact?: { phone: string; email: string; website?: string };
