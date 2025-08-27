@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { AvailabilityCalendar } from './AvailabilityCalendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -654,67 +655,13 @@ export function AvailabilityManager() {
               </Button>
             </div>
           ) : (
-            <div className="grid gap-3">
-              {timeSlots.map((slot) => (
-                <div
-                  key={slot.id}
-                  className={`flex items-center justify-between p-4 border rounded-lg ${
-                    slot.available 
-                      ? 'border-green-200 bg-green-50' 
-                      : 'border-gray-200 bg-gray-50'
-                  }`}
-                >
-                  <div className="flex items-center">
-                    <CalendarIcon className="h-4 w-4 text-muted mr-3" />
-                    <div>
-                      <div className="font-medium text-secondary">
-                        {new Date(slot.date).toLocaleDateString('en-US', { 
-                          weekday: 'short', 
-                          month: 'short', 
-                          day: 'numeric' 
-                        })}
-                      </div>
-                      <div className="text-sm text-muted">
-                        {(() => {
-                          const start = convertTo12Hour(slot.startTime);
-                          const end = convertTo12Hour(slot.endTime);
-                          return `${start.hour}:00 ${start.period} - ${end.hour}:00 ${end.period}`;
-                        })()}
-                        {(slot as any).duration === '3 hours' && (
-                          <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">3hr</span>
-                        )}
-                      </div>
-                    </div>
-                    <Badge 
-                      variant={slot.available ? "default" : "secondary"}
-                      className={`ml-3 ${slot.available ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'}`}
-                    >
-                      {slot.available ? 'Available' : 'Booked'}
-                    </Badge>
-                  </div>
-                  <div className="flex space-x-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => toggleSlotAvailability(slot.id)}
-                      className={`${slot.available ? 'hover:bg-orange-50' : 'hover:bg-green-50'}`}
-                      data-testid={`button-toggle-${slot.id}`}
-                    >
-                      {slot.available ? 'Mark Unavailable' : 'Mark Available'}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => removeTimeSlot(slot.id)}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                      data-testid={`button-delete-${slot.id}`}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <AvailabilityCalendar
+              timeSlots={timeSlots}
+              onSlotToggle={toggleSlotAvailability}
+              onSlotDelete={removeTimeSlot}
+              isInspector={true}
+              className="border-0 shadow-none p-0"
+            />
           )}
         </CardContent>
       </Card>

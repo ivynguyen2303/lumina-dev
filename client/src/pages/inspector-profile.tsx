@@ -36,6 +36,7 @@ import {
   Calculator
 } from "lucide-react";
 import { useLocalStore, type InspectorProfile } from "@/store/localStore";
+import { AvailabilityCalendar } from '@/components/AvailabilityCalendar';
 
 
 const bookingSchema = z.object({
@@ -395,58 +396,14 @@ export default function InspectorProfile() {
                   </div>
                 </div>
 
-                {/* Time Slots */}
+                {/* Time Slots Calendar */}
                 {inspector.availability?.timeSlots && inspector.availability.timeSlots.length > 0 ? (
                   <div className="mt-6">
-                    <h3 className="text-lg font-medium text-secondary mb-4">Available Time Slots</h3>
-                    <div className="grid gap-3">
-                      {inspector.availability.timeSlots
-                        .filter(slot => slot.available)
-                        .slice(0, 6)
-                        .map((timeSlot) => (
-                        <div
-                          key={timeSlot.id}
-                          className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:border-primary hover:bg-blue-50 transition-colors"
-                        >
-                          <div className="flex items-center">
-                            <Calendar className="h-4 w-4 text-muted mr-3" />
-                            <div>
-                              <div className="font-medium text-secondary">
-                                {new Date(timeSlot.date).toLocaleDateString('en-US', { 
-                                  weekday: 'short', 
-                                  month: 'short', 
-                                  day: 'numeric' 
-                                })}
-                              </div>
-                              <div className="text-sm text-muted flex items-center">
-                                {(() => {
-                                  const convertTo12Hour = (time: string) => {
-                                    const [hour, minute] = time.split(':');
-                                    const hourNum = parseInt(hour);
-                                    if (hourNum === 0) return '12:00 AM';
-                                    if (hourNum < 12) return `${hourNum}:${minute} AM`;
-                                    if (hourNum === 12) return '12:00 PM';
-                                    return `${hourNum - 12}:${minute} PM`;
-                                  };
-                                  return `${convertTo12Hour(timeSlot.startTime)} - ${convertTo12Hour(timeSlot.endTime)}`;
-                                })()}
-                                {(timeSlot as any).duration === '3 hours' && (
-                                  <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded font-medium">3hr Block</span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          <Button
-                            size="sm"
-                            onClick={() => handleTimeSlotSelect(timeSlot.id)}
-                            className="bg-primary hover:bg-blue-700 text-white"
-                            data-testid={`button-book-${timeSlot.id}`}
-                          >
-                            Request this time
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
+                    <AvailabilityCalendar
+                      timeSlots={inspector.availability.timeSlots.filter(slot => slot.available)}
+                      onSlotSelect={handleTimeSlotSelect}
+                      isInspector={false}
+                    />
                   </div>
                 ) : (
                   <div className="mt-6 p-4 bg-gray-50 rounded-lg">
