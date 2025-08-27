@@ -96,8 +96,8 @@ const bookingSchema = z.object({
   petDetails: z.string().optional(),
   specialInstructions: z.string().optional(),
   
-  // Legacy fields for compatibility
-  preferredDate: z.string().min(1, 'Preferred date is required'),
+  // Legacy fields for compatibility (optional for time slot bookings)
+  preferredDate: z.string().optional(),
   altDate: z.string().optional(),
   beds: z.number().min(0, 'Beds must be 0 or greater'),
   baths: z.number().min(0, 'Baths must be 0 or greater'),
@@ -482,8 +482,18 @@ export default function InspectorProfile() {
                     <Form {...form}>
                       <form onSubmit={(e) => {
                         console.log('🎯 [FORM] Form submit event triggered');
-                        console.log('🎯 [FORM] Event details:', e);
-                        return form.handleSubmit(onSubmitBooking)(e);
+                        console.log('🎯 [FORM] Form errors:', form.formState.errors);
+                        console.log('🎯 [FORM] Form valid:', form.formState.isValid);
+                        const handler = form.handleSubmit(
+                          (data) => {
+                            console.log('🎯 [FORM] Form validation passed, calling onSubmitBooking');
+                            onSubmitBooking(data);
+                          },
+                          (errors) => {
+                            console.log('🎯 [FORM] Form validation failed:', errors);
+                          }
+                        );
+                        return handler(e);
                       }} className="space-y-8">
                         
                         {/* Client Information Section */}
