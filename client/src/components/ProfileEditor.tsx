@@ -27,12 +27,18 @@ export function ProfileEditor() {
   const [newSpecialty, setNewSpecialty] = useState('');
 
   useEffect(() => {
+    console.log('📸 [PROFILE PHOTO] useEffect triggered, setting form data');
+    console.log('📸 [PROFILE PHOTO] inspectorProfile.image:', inspectorProfile.image);
+    console.log('📸 [PROFILE PHOTO] defaultProfileImage:', defaultProfileImage);
+    const imageToUse = inspectorProfile.image || defaultProfileImage;
+    console.log('📸 [PROFILE PHOTO] Final image value:', imageToUse);
+    
     setFormData({
       displayName: inspectorProfile.displayName,
       basePrice: inspectorProfile.basePrice.toString(),
       serviceAreas: inspectorProfile.serviceAreas,
       specialties: inspectorProfile.specialties,
-      image: inspectorProfile.image || defaultProfileImage
+      image: imageToUse
     });
   }, [inspectorProfile]);
 
@@ -56,10 +62,14 @@ export function ProfileEditor() {
   };
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('📸 [PROFILE PHOTO] Upload Photo button clicked');
     const file = event.target.files?.[0];
+    console.log('📸 [PROFILE PHOTO] Selected file:', file?.name, file?.size);
+    
     if (file) {
       // Check file size (limit to 2MB)
       if (file.size > 2 * 1024 * 1024) {
+        console.log('📸 [PROFILE PHOTO] File too large:', file.size);
         toast({
           title: "File too large",
           description: "Please choose an image under 2MB.",
@@ -70,6 +80,7 @@ export function ProfileEditor() {
 
       // Check file type
       if (!file.type.startsWith('image/')) {
+        console.log('📸 [PROFILE PHOTO] Invalid file type:', file.type);
         toast({
           title: "Invalid file type",
           description: "Please choose an image file.",
@@ -78,23 +89,41 @@ export function ProfileEditor() {
         return;
       }
 
+      console.log('📸 [PROFILE PHOTO] File validation passed, reading file...');
       const reader = new FileReader();
       reader.onload = (e) => {
         const imageUrl = e.target?.result as string;
+        console.log('📸 [PROFILE PHOTO] File read complete, image URL length:', imageUrl?.length);
         setFormData(prev => ({
           ...prev,
           image: imageUrl
         }));
       };
+      reader.onerror = (e) => {
+        console.error('📸 [PROFILE PHOTO] FileReader error:', e);
+      };
       reader.readAsDataURL(file);
+    } else {
+      console.log('📸 [PROFILE PHOTO] No file selected');
     }
   };
 
   const resetToDefaultImage = () => {
+    console.log('📸 [PROFILE PHOTO] Use Default button clicked');
+    console.log('📸 [PROFILE PHOTO] Current image:', formData.image);
+    console.log('📸 [PROFILE PHOTO] Default image path:', defaultProfileImage);
+    
     setFormData(prev => ({
       ...prev,
       image: defaultProfileImage
     }));
+    
+    console.log('📸 [PROFILE PHOTO] Image should now be set to default');
+    
+    // Log the updated state after a short delay to see if it actually changed
+    setTimeout(() => {
+      console.log('📸 [PROFILE PHOTO] Form data after state update:', formData.image);
+    }, 100);
   };
 
   const addServiceArea = () => {
@@ -150,7 +179,12 @@ export function ProfileEditor() {
                     src={formData.image}
                     alt="Profile"
                     className="w-full h-full object-cover"
+                    onLoad={() => {
+                      console.log('📸 [PROFILE PHOTO] Image loaded successfully:', formData.image);
+                    }}
                     onError={(e) => {
+                      console.log('📸 [PROFILE PHOTO] Image load error, falling back to default');
+                      console.log('📸 [PROFILE PHOTO] Failed image src:', e.currentTarget.src);
                       e.currentTarget.src = defaultProfileImage;
                     }}
                   />
