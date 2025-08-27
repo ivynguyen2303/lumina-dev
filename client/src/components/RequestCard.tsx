@@ -233,9 +233,12 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
             <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
               <div className="flex items-center space-x-3">
                 <img 
-                  src={matchedInspector.image || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&crop=face'} 
+                  src={matchedInspector.image || '/attached_assets/image_1756253709508.png'} 
                   alt={matchedInspector.displayName} 
                   className="w-10 h-10 rounded-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.src = '/attached_assets/image_1756253709508.png';
+                  }}
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900" data-testid={`text-matched-inspector-name-${request.id}`}>
@@ -278,9 +281,12 @@ export function RequestCard({ request, showControls = false, onEdit, onDelete }:
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center space-x-3">
                       <img 
-                        src={inspector!.image || "/attached_assets/istockphoto-1406683752-612x612_1756157201337.jpg"} 
+                        src={inspector!.image || "/attached_assets/image_1756253709508.png"} 
                         alt={inspector!.displayName} 
                         className="w-12 h-12 rounded-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.src = "/attached_assets/image_1756253709508.png";
+                        }}
                       />
                       <div>
                         <p className="text-sm font-medium text-gray-900" data-testid={`text-offer-inspector-name-${email}`}>
