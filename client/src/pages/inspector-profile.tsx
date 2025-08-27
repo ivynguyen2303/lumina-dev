@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { useLocalStore, type InspectorProfile } from "@/store/localStore";
 import { AvailabilityCalendar } from '@/components/AvailabilityCalendar';
+import { format } from 'date-fns';
 
 
 const bookingSchema = z.object({
@@ -422,6 +423,45 @@ export default function InspectorProfile() {
                   <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                       <DialogTitle>Request Inspection</DialogTitle>
+                      {selectedTimeSlot && (
+                        <div className="bg-green-50 border border-green-200 rounded-lg p-4 mt-4">
+                          <div className="flex items-center space-x-2 text-green-800">
+                            <Calendar className="h-5 w-5" />
+                            <div>
+                              <p className="font-semibold">Selected Time Slot</p>
+                              {(() => {
+                                const slot = inspector?.availability?.timeSlots?.find(s => s.id === selectedTimeSlot);
+                                if (slot) {
+                                  const convertTo12Hour = (time: string) => {
+                                    const [hour, minute] = time.split(':');
+                                    const hourNum = parseInt(hour);
+                                    if (hourNum === 0) return '12:00 AM';
+                                    if (hourNum < 12) return `${hourNum}:${minute} AM`;
+                                    if (hourNum === 12) return '12:00 PM';
+                                    return `${hourNum - 12}:${minute} PM`;
+                                  };
+                                  const formatDate = (dateStr: string) => {
+                                    try {
+                                      return format(new Date(dateStr + 'T00:00:00'), 'EEEE, MMMM d, yyyy');
+                                    } catch {
+                                      return dateStr;
+                                    }
+                                  };
+                                  return (
+                                    <p className="text-sm">
+                                      {formatDate(slot.date)} at {convertTo12Hour(slot.startTime)} - {convertTo12Hour(slot.endTime)}
+                                      {slot.duration === '3 hours' && (
+                                        <span className="ml-2 bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium">3hr Block</span>
+                                      )}
+                                    </p>
+                                  );
+                                }
+                                return <p className="text-sm">Time slot selected</p>;
+                              })()}
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </DialogHeader>
                     <Form {...form}>
                       <form onSubmit={form.handleSubmit(onSubmitBooking)} className="space-y-8">
@@ -654,42 +694,27 @@ export default function InspectorProfile() {
                             />
                           </div>
 
-                          <div className="grid grid-cols-2 gap-4">
-                            <FormField
-                              control={form.control}
-                              name="utilitiesOn"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Utilities On?</FormLabel>
-                                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                      <SelectTrigger>
-                                        <SelectValue />
-                                      </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                      <SelectItem value="yes">Yes</SelectItem>
-                                      <SelectItem value="no">No</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                            <FormField
-                              control={form.control}
-                              name="preferredDate"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Preferred Date</FormLabel>
+                          <FormField
+                            control={form.control}
+                            name="utilitiesOn"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Utilities On?</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
                                   <FormControl>
-                                    <Input type="date" {...field} />
+                                    <SelectTrigger>
+                                      <SelectValue />
+                                    </SelectTrigger>
                                   </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                          </div>
+                                  <SelectContent>
+                                    <SelectItem value="yes">Yes</SelectItem>
+                                    <SelectItem value="no">No</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
                         </div>
 
                         {/* Services Requested Section */}
