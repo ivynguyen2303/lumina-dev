@@ -68,7 +68,8 @@ const DEFAULT_INSPECTOR_PROFILE: InspectorProfile = {
   displayName: 'Demo Inspector',
   serviceAreas: ['San Francisco', 'Oakland', 'San Jose', 'Palo Alto'],
   specialties: ['Foundation', 'Electrical', 'Plumbing', 'HVAC'],
-  basePrice: 400
+  basePrice: 400,
+  image: '/attached_assets/image_1756253709508.png'
 };
 
 const STORAGE_KEY = 'inspect_now_store';

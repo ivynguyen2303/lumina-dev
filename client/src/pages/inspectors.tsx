@@ -112,10 +112,13 @@ export default function Inspectors() {
               <CardContent className="p-6">
                 <div className="flex items-start space-x-4 mb-4">
                   <img 
-                    src={inspector.image || "/attached_assets/istockphoto-1406683752-612x612_1756157201337.jpg"} 
+                    src={inspector.image || "/attached_assets/image_1756253709508.png"} 
                     alt={`${inspector.displayName} Profile Photo`} 
-                    className="w-16 h-16 rounded-full object-cover"
+                    className="w-16 h-16 rounded-full object-cover border-2 border-gray-200 bg-gray-100"
                     data-testid={`img-inspector-${inspector.email}`}
+                    onError={(e) => {
+                      e.currentTarget.src = "/attached_assets/image_1756253709508.png";
+                    }}
                   />
                   <div className="flex-1">
                     <h3 className="text-lg font-semibold text-secondary" data-testid={`text-inspector-name-${inspector.email}`}>

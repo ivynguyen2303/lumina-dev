@@ -310,10 +310,13 @@ export default function InspectorProfile() {
               <CardContent className="p-8">
                 <div className="flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-6">
                   <img 
-                    src={inspector.image || "/attached_assets/istockphoto-1406683752-612x612_1756157201337.jpg"} 
+                    src={inspector.image || "/attached_assets/image_1756253709508.png"} 
                     alt={`${inspector.displayName} Profile Photo`} 
-                    className="w-24 h-24 rounded-full object-cover"
+                    className="w-24 h-24 rounded-full object-cover border-4 border-gray-200 bg-gray-100"
                     data-testid="img-inspector-profile"
+                    onError={(e) => {
+                      e.currentTarget.src = "/attached_assets/image_1756253709508.png";
+                    }}
                   />
                   <div className="flex-1">
                     <h1 className="text-3xl font-bold text-secondary mb-2" data-testid="text-inspector-name">
