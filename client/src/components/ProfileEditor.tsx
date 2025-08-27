@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,21 +6,17 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStore } from '@/store/localStore';
-import { X, Plus, Camera, User } from 'lucide-react';
-// Using attached asset as default profile image
-const defaultProfileImage = '/attached_assets/image_1756253709508.png';
+import { X, Plus } from 'lucide-react';
 
 export function ProfileEditor() {
   const { inspectorProfile, updateInspectorProfile } = useLocalStore();
   const { toast } = useToast();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [formData, setFormData] = useState({
     displayName: inspectorProfile.displayName,
     basePrice: inspectorProfile.basePrice.toString(),
     serviceAreas: inspectorProfile.serviceAreas,
-    specialties: inspectorProfile.specialties,
-    image: inspectorProfile.image || defaultProfileImage
+    specialties: inspectorProfile.specialties
   });
 
   const [newServiceArea, setNewServiceArea] = useState('');
@@ -31,8 +27,7 @@ export function ProfileEditor() {
       displayName: inspectorProfile.displayName,
       basePrice: inspectorProfile.basePrice.toString(),
       serviceAreas: inspectorProfile.serviceAreas,
-      specialties: inspectorProfile.specialties,
-      image: inspectorProfile.image || defaultProfileImage
+      specialties: inspectorProfile.specialties
     });
   }, [inspectorProfile]);
 
@@ -43,8 +38,7 @@ export function ProfileEditor() {
       displayName: formData.displayName,
       basePrice: parseInt(formData.basePrice) || 0,
       serviceAreas: formData.serviceAreas,
-      specialties: formData.specialties,
-      image: formData.image
+      specialties: formData.specialties
     };
 
     updateInspectorProfile(updates);
@@ -53,48 +47,6 @@ export function ProfileEditor() {
       title: "Profile Updated",
       description: "Your inspector profile has been saved successfully.",
     });
-  };
-
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      // Check file size (limit to 2MB)
-      if (file.size > 2 * 1024 * 1024) {
-        toast({
-          title: "File too large",
-          description: "Please choose an image under 2MB.",
-          variant: "destructive"
-        });
-        return;
-      }
-
-      // Check file type
-      if (!file.type.startsWith('image/')) {
-        toast({
-          title: "Invalid file type",
-          description: "Please choose an image file.",
-          variant: "destructive"
-        });
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const imageUrl = e.target?.result as string;
-        setFormData(prev => ({
-          ...prev,
-          image: imageUrl
-        }));
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const resetToDefaultImage = () => {
-    setFormData(prev => ({
-      ...prev,
-      image: defaultProfileImage
-    }));
   };
 
   const addServiceArea = () => {
@@ -140,60 +92,6 @@ export function ProfileEditor() {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Profile Photo Section */}
-          <div className="space-y-4">
-            <Label>Profile Photo</Label>
-            <div className="flex items-center space-x-6">
-              <div className="relative">
-                <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-gray-200 bg-gray-100">
-                  <img
-                    src={formData.image}
-                    alt="Profile"
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.src = defaultProfileImage;
-                    }}
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <div className="flex space-x-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="flex items-center space-x-2"
-                    data-testid="button-upload-photo"
-                  >
-                    <Camera className="w-4 h-4" />
-                    <span>Upload Photo</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={resetToDefaultImage}
-                    className="flex items-center space-x-2"
-                    data-testid="button-default-photo"
-                  >
-                    <User className="w-4 h-4" />
-                    <span>Use Default</span>
-                  </Button>
-                </div>
-                <p className="text-sm text-muted">
-                  JPG, PNG or GIF. Max size 2MB. Square images work best.
-                </p>
-              </div>
-            </div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleImageUpload}
-              className="hidden"
-              data-testid="input-photo-upload"
-            />
-          </div>
-
           <div>
             <Label htmlFor="displayName">Display Name</Label>
             <Input

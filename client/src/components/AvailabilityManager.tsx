@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { AvailabilityCalendar } from './AvailabilityCalendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,29 +22,12 @@ const timeSlotSchema = z.object({
   date: z.date({
     required_error: "Please select a date.",
   }),
-  slotType: z.enum(['3hour', 'custom'], {
-    required_error: "Please select slot type."
-  }),
-  // For 3-hour slots
-  timeBlock: z.string().optional(),
-  // For custom slots
-  startHour: z.string().optional(),
-  startPeriod: z.enum(['AM', 'PM']).optional(),
-  endHour: z.string().optional(),
-  endPeriod: z.enum(['AM', 'PM']).optional(),
+  startHour: z.string().min(1, 'Start hour is required'),
+  startPeriod: z.enum(['AM', 'PM']),
+  endHour: z.string().min(1, 'End hour is required'),
+  endPeriod: z.enum(['AM', 'PM']),
   repeat: z.enum(['none', 'daily', 'weekly', 'biweekly', 'monthly']),
   endDate: z.date().optional()
-}).refine((data) => {
-  if (data.slotType === '3hour') {
-    return data.timeBlock !== undefined && data.timeBlock !== '';
-  }
-  if (data.slotType === 'custom') {
-    return data.startHour && data.startPeriod && data.endHour && data.endPeriod;
-  }
-  return false;
-}, {
-  message: "Please fill in all required fields for the selected slot type",
-  path: ["slotType"]
 });
 
 type TimeSlotFormData = z.infer<typeof timeSlotSchema>;
@@ -61,8 +43,6 @@ export function AvailabilityManager() {
     resolver: zodResolver(timeSlotSchema),
     defaultValues: {
       date: undefined,
-      slotType: '3hour',
-      timeBlock: '',
       startHour: '',
       startPeriod: 'AM',
       endHour: '',
@@ -73,18 +53,6 @@ export function AvailabilityManager() {
   });
 
   const timeSlots = inspectorProfile.availability?.timeSlots || [];
-
-  // 3-hour time block options
-  const threeHourBlocks = [
-    { value: '06:00-09:00', label: '6:00 AM - 9:00 AM (Early Morning)' },
-    { value: '08:00-11:00', label: '8:00 AM - 11:00 AM (Morning)' },
-    { value: '10:00-13:00', label: '10:00 AM - 1:00 PM (Late Morning)' },
-    { value: '12:00-15:00', label: '12:00 PM - 3:00 PM (Afternoon)' },
-    { value: '14:00-17:00', label: '2:00 PM - 5:00 PM (Late Afternoon)' },
-    { value: '16:00-19:00', label: '4:00 PM - 7:00 PM (Evening)' }
-  ];
-
-  const watchSlotType = form.watch('slotType');
 
   const convertTo24Hour = (hour: string, period: 'AM' | 'PM') => {
     const hourNum = parseInt(hour);
@@ -105,31 +73,20 @@ export function AvailabilityManager() {
   };
 
   const generateRecurringSlots = (data: TimeSlotFormData) => {
-    let startTime: string, endTime: string;
-    
-    if (data.slotType === '3hour' && data.timeBlock) {
-      const [start, end] = data.timeBlock.split('-');
-      startTime = start;
-      endTime = end;
-    } else if (data.slotType === 'custom' && data.startHour && data.startPeriod && data.endHour && data.endPeriod) {
-      startTime = convertTo24Hour(data.startHour, data.startPeriod);
-      endTime = convertTo24Hour(data.endHour, data.endPeriod);
-    } else {
-      throw new Error('Invalid slot configuration');
-    }
-
+    const startTime = convertTo24Hour(data.startHour, data.startPeriod);
+    const endTime = convertTo24Hour(data.endHour, data.endPeriod);
     const slots = [];
+    
     let currentDate = new Date(data.date);
     const endDate = data.endDate || new Date(Date.now() + 90 * 24 * 60 * 60 * 1000); // Default 3 months
     
     while (currentDate <= endDate) {
       slots.push({
-        id: `slot_${Date.now()}_${currentDate.getTime()}_${Math.random().toString(36).substr(2, 5)}`,
+        id: `slot_${Date.now()}_${currentDate.getTime()}`,
         date: format(currentDate, 'yyyy-MM-dd'),
         startTime,
         endTime,
-        available: true,
-        duration: data.slotType === '3hour' ? '3 hours' : 'custom'
+        available: true
       });
       
       // Calculate next occurrence based on repeat type
@@ -172,25 +129,15 @@ export function AvailabilityManager() {
     });
 
     const slotCount = newSlots.length;
-    const timeDisplay = data.slotType === '3hour' && data.timeBlock 
-      ? data.timeBlock.split('-').map(t => {
-          const [hour, min] = t.split(':');
-          const h = parseInt(hour);
-          return h === 0 ? '12:00 AM' : h < 12 ? `${h}:${min} AM` : h === 12 ? '12:00 PM' : `${h - 12}:${min} PM`;
-        }).join(' - ')
-      : `${data.startHour}:00 ${data.startPeriod}-${data.endHour}:00 ${data.endPeriod}`;
-
     toast({
       title: slotCount > 1 ? "Recurring Time Slots Added" : "Time Slot Added",
       description: slotCount > 1 
         ? `Added ${slotCount} ${data.repeat} slots starting ${format(data.date, 'MMM dd, yyyy')}`
-        : `Added ${format(data.date, 'MMM dd, yyyy')} ${timeDisplay}${data.slotType === '3hour' ? ' (3-hour block)' : ''}`,
+        : `Added ${format(data.date, 'MMM dd, yyyy')} ${data.startHour}:00 ${data.startPeriod}-${data.endHour}:00 ${data.endPeriod}`,
     });
 
     form.reset({
       date: undefined,
-      slotType: '3hour',
-      timeBlock: '',
       startHour: '',
       startPeriod: 'AM',
       endHour: '',
@@ -353,100 +300,76 @@ export function AvailabilityManager() {
                 </AlertDialog>
               )}
               <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button data-testid="button-add-time-slot">
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Time Slot
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Add New Time Slot</DialogTitle>
-                  </DialogHeader>
-                  <Form {...form}>
-                    <form onSubmit={form.handleSubmit(addTimeSlot)} className="space-y-4">
-                      {/* Date Selection */}
-                      <FormField
-                        control={form.control}
-                        name="date"
-                        render={({ field }) => (
-                          <FormItem className="flex flex-col">
-                            <FormLabel>Date</FormLabel>
-                            <Popover>
-                              <PopoverTrigger asChild>
-                                <FormControl>
-                                  <Button
-                                    variant={"outline"}
-                                    className={`w-full pl-3 text-left font-normal ${!field.value && "text-muted-foreground"}`}
-                                    data-testid="button-slot-date"
-                                  >
-                                    {field.value ? (
-                                      format(field.value, "PPP")
-                                    ) : (
-                                      <span>Pick a date</span>
-                                    )}
-                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                  </Button>
-                                </FormControl>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar
-                                  mode="single"
-                                  selected={field.value}
-                                  onSelect={field.onChange}
-                                  disabled={(date) =>
-                                    date < new Date(new Date().setHours(0, 0, 0, 0))
-                                  }
-                                  initialFocus
-                                />
-                              </PopoverContent>
-                            </Popover>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      {/* Slot Type Selection */}
-                      <FormField
-                        control={form.control}
-                        name="slotType"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Slot Type</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <DialogTrigger asChild>
+                <Button data-testid="button-add-time-slot">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Time Slot
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add New Time Slot</DialogTitle>
+                </DialogHeader>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(addTimeSlot)} className="space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="date"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                          <FormLabel>Date</FormLabel>
+                          <Popover>
+                            <PopoverTrigger asChild>
                               <FormControl>
-                                <SelectTrigger data-testid="select-slot-type">
-                                  <SelectValue placeholder="Choose slot type" />
-                                </SelectTrigger>
+                                <Button
+                                  variant={"outline"}
+                                  className={`w-full pl-3 text-left font-normal ${!field.value && "text-muted-foreground"}`}
+                                  data-testid="button-slot-date"
+                                >
+                                  {field.value ? (
+                                    format(field.value, "PPP")
+                                  ) : (
+                                    <span>Pick a date</span>
+                                  )}
+                                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
                               </FormControl>
-                              <SelectContent>
-                                <SelectItem value="3hour">3-Hour Block (Recommended)</SelectItem>
-                                <SelectItem value="custom">Custom Duration</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                              <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) =>
+                                  date < new Date(new Date().setHours(0, 0, 0, 0))
+                                }
+                                initialFocus
+                              />
+                            </PopoverContent>
+                          </Popover>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                      {/* 3-Hour Time Block Selection */}
-                      {watchSlotType === '3hour' && (
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-2 gap-2">
                         <FormField
                           control={form.control}
-                          name="timeBlock"
+                          name="startHour"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>3-Hour Time Block</FormLabel>
+                              <FormLabel>Start Hour</FormLabel>
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl>
-                                  <SelectTrigger data-testid="select-time-block">
-                                    <SelectValue placeholder="Choose a 3-hour time block" />
+                                  <SelectTrigger data-testid="select-start-hour">
+                                    <SelectValue placeholder="Hour" />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                  {threeHourBlocks.map((block) => (
-                                    <SelectItem key={block.value} value={block.value}>
-                                      {block.label}
+                                  {Array.from({ length: 12 }, (_, i) => i + 1).map((hour) => (
+                                    <SelectItem key={hour} value={hour.toString()}>
+                                      {hour}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
@@ -455,131 +378,49 @@ export function AvailabilityManager() {
                             </FormItem>
                           )}
                         />
-                      )}
 
-                      {/* Custom Time Selection */}
-                      {watchSlotType === 'custom' && (
-                        <div className="space-y-4">
-                          <div className="grid grid-cols-2 gap-2">
-                            <FormField
-                              control={form.control}
-                              name="startHour"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Start Hour</FormLabel>
-                                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                      <SelectTrigger data-testid="select-start-hour">
-                                        <SelectValue placeholder="Hour" />
-                                      </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                      {Array.from({ length: 12 }, (_, i) => i + 1).map((hour) => (
-                                        <SelectItem key={hour} value={hour.toString()}>
-                                          {hour}
-                                        </SelectItem>
-                                      ))}
-                                    </SelectContent>
-                                  </Select>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-
-                            <FormField
-                              control={form.control}
-                              name="startPeriod"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Period</FormLabel>
-                                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                      <SelectTrigger data-testid="select-start-period">
-                                        <SelectValue />
-                                      </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                      <SelectItem value="AM">AM</SelectItem>
-                                      <SelectItem value="PM">PM</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2">
-                            <FormField
-                              control={form.control}
-                              name="endHour"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>End Hour</FormLabel>
-                                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                      <SelectTrigger data-testid="select-end-hour">
-                                        <SelectValue placeholder="Hour" />
-                                      </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                      {Array.from({ length: 12 }, (_, i) => i + 1).map((hour) => (
-                                        <SelectItem key={hour} value={hour.toString()}>
-                                          {hour}
-                                        </SelectItem>
-                                      ))}
-                                    </SelectContent>
-                                  </Select>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-
-                            <FormField
-                              control={form.control}
-                              name="endPeriod"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Period</FormLabel>
-                                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                      <SelectTrigger data-testid="select-end-period">
-                                        <SelectValue />
-                                      </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                      <SelectItem value="AM">AM</SelectItem>
-                                      <SelectItem value="PM">PM</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Repeat Options */}
-                      <div className="space-y-4">
                         <FormField
                           control={form.control}
-                          name="repeat"
+                          name="startPeriod"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Repeat</FormLabel>
+                              <FormLabel>Period</FormLabel>
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl>
-                                  <SelectTrigger data-testid="select-repeat">
+                                  <SelectTrigger data-testid="select-start-period">
                                     <SelectValue />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                  <SelectItem value="none">One time only</SelectItem>
-                                  <SelectItem value="daily">Daily</SelectItem>
-                                  <SelectItem value="weekly">Weekly</SelectItem>
-                                  <SelectItem value="biweekly">Bi-weekly</SelectItem>
-                                  <SelectItem value="monthly">Monthly</SelectItem>
+                                  <SelectItem value="AM">AM</SelectItem>
+                                  <SelectItem value="PM">PM</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <FormField
+                          control={form.control}
+                          name="endHour"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>End Hour</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger data-testid="select-end-hour">
+                                    <SelectValue placeholder="Hour" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {Array.from({ length: 12 }, (_, i) => i + 1).map((hour) => (
+                                    <SelectItem key={hour} value={hour.toString()}>
+                                      {hour}
+                                    </SelectItem>
+                                  ))}
                                 </SelectContent>
                               </Select>
                               <FormMessage />
@@ -587,58 +428,108 @@ export function AvailabilityManager() {
                           )}
                         />
 
-                        {form.watch('repeat') !== 'none' && (
-                          <FormField
-                            control={form.control}
-                            name="endDate"
-                            render={({ field }) => (
-                              <FormItem className="flex flex-col">
-                                <FormLabel>Repeat Until (Optional)</FormLabel>
-                                <Popover>
-                                  <PopoverTrigger asChild>
-                                    <FormControl>
-                                      <Button
-                                        variant={"outline"}
-                                        className={`w-full pl-3 text-left font-normal ${!field.value && "text-muted-foreground"}`}
-                                        data-testid="button-end-date"
-                                      >
-                                        {field.value ? (
-                                          format(field.value, "PPP")
-                                        ) : (
-                                          <span>Select end date (default: 3 months)</span>
-                                        )}
-                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                      </Button>
-                                    </FormControl>
-                                  </PopoverTrigger>
-                                  <PopoverContent className="w-auto p-0" align="start">
-                                    <Calendar
-                                      mode="single"
-                                      selected={field.value}
-                                      onSelect={field.onChange}
-                                      disabled={(date) =>
-                                        date < new Date(new Date().setHours(0, 0, 0, 0))
-                                      }
-                                      initialFocus
-                                    />
-                                  </PopoverContent>
-                                </Popover>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+                        <FormField
+                          control={form.control}
+                          name="endPeriod"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Period</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger data-testid="select-end-period">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="AM">AM</SelectItem>
+                                  <SelectItem value="PM">PM</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-4">
+                      <FormField
+                        control={form.control}
+                        name="repeat"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Repeat</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-repeat">
+                                  <SelectValue />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="none">One time only</SelectItem>
+                                <SelectItem value="daily">Daily</SelectItem>
+                                <SelectItem value="weekly">Weekly</SelectItem>
+                                <SelectItem value="biweekly">Bi-weekly</SelectItem>
+                                <SelectItem value="monthly">Monthly</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
                         )}
-                      </div>
-                      
-                      <div className="flex justify-end space-x-2">
-                        <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} data-testid="button-cancel-slot">
-                          Cancel
-                        </Button>
-                        <Button type="submit" data-testid="button-save-slot">Add Time Slot</Button>
-                      </div>
-                    </form>
-                  </Form>
-                </DialogContent>
+                      />
+
+                      {form.watch('repeat') !== 'none' && (
+                        <FormField
+                          control={form.control}
+                          name="endDate"
+                          render={({ field }) => (
+                            <FormItem className="flex flex-col">
+                              <FormLabel>Repeat Until (Optional)</FormLabel>
+                              <Popover>
+                                <PopoverTrigger asChild>
+                                  <FormControl>
+                                    <Button
+                                      variant={"outline"}
+                                      className={`w-full pl-3 text-left font-normal ${!field.value && "text-muted-foreground"}`}
+                                      data-testid="button-end-date"
+                                    >
+                                      {field.value ? (
+                                        format(field.value, "PPP")
+                                      ) : (
+                                        <span>Select end date (default: 3 months)</span>
+                                      )}
+                                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                    </Button>
+                                  </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                  <Calendar
+                                    mode="single"
+                                    selected={field.value}
+                                    onSelect={field.onChange}
+                                    disabled={(date) =>
+                                      date < new Date(new Date().setHours(0, 0, 0, 0))
+                                    }
+                                    initialFocus
+                                  />
+                                </PopoverContent>
+                              </Popover>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      )}
+                    </div>
+                    
+                    <div className="flex justify-end space-x-2">
+                      <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} data-testid="button-cancel-slot">
+                        Cancel
+                      </Button>
+                      <Button type="submit" data-testid="button-save-slot">Add Time Slot</Button>
+                    </div>
+                  </form>
+                </Form>
+              </DialogContent>
               </Dialog>
             </div>
           </div>
@@ -655,13 +546,63 @@ export function AvailabilityManager() {
               </Button>
             </div>
           ) : (
-            <AvailabilityCalendar
-              timeSlots={timeSlots}
-              onSlotToggle={toggleSlotAvailability}
-              onSlotDelete={removeTimeSlot}
-              isInspector={true}
-              className="border-0 shadow-none p-0"
-            />
+            <div className="grid gap-3">
+              {timeSlots.map((slot) => (
+                <div
+                  key={slot.id}
+                  className={`flex items-center justify-between p-4 border rounded-lg ${
+                    slot.available 
+                      ? 'border-green-200 bg-green-50' 
+                      : 'border-gray-200 bg-gray-50'
+                  }`}
+                >
+                  <div className="flex items-center">
+                    <CalendarIcon className="h-4 w-4 text-muted mr-3" />
+                    <div>
+                      <div className="font-medium text-secondary">
+                        {new Date(slot.date).toLocaleDateString('en-US', { 
+                          weekday: 'short', 
+                          month: 'short', 
+                          day: 'numeric' 
+                        })}
+                      </div>
+                      <div className="text-sm text-muted">
+                        {(() => {
+                          const start = convertTo12Hour(slot.startTime);
+                          const end = convertTo12Hour(slot.endTime);
+                          return `${start.hour}:00 ${start.period} - ${end.hour}:00 ${end.period}`;
+                        })()}
+                      </div>
+                    </div>
+                    <Badge 
+                      variant={slot.available ? "default" : "secondary"}
+                      className={`ml-3 ${slot.available ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'}`}
+                    >
+                      {slot.available ? 'Available' : 'Unavailable'}
+                    </Badge>
+                  </div>
+                  <div className="flex space-x-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => toggleSlotAvailability(slot.id)}
+                      data-testid={`button-toggle-${slot.id}`}
+                    >
+                      {slot.available ? 'Mark Unavailable' : 'Mark Available'}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => removeTimeSlot(slot.id)}
+                      className="text-red-600 hover:text-red-700"
+                      data-testid={`button-remove-${slot.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </CardContent>
       </Card>
