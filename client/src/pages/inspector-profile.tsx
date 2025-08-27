@@ -329,7 +329,7 @@ export default function InspectorProfile() {
                   <img 
                     src={inspector.image || "/attached_assets/image_1756253709508.png"} 
                     alt={`${inspector.displayName} Profile Photo`} 
-                    className="w-24 h-24 rounded-full object-cover border-4 border-gray-200 bg-gray-100"
+                    className="w-32 h-32 rounded-full object-cover border-4 border-gray-200 bg-gray-100"
                     data-testid="img-inspector-profile"
                     onError={(e) => {
                       e.currentTarget.src = "/attached_assets/image_1756253709508.png";
